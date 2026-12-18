@@ -57,10 +57,3 @@ Local, refreshable Greek building-law and engineering assistant packaged for eas
 
 ---
 
-## Pushing Updates (Maintainer)
-```powershell
-.\sync_from_local.ps1
-git add -A
-git commit -m "Update Michanikos"
-git push
-```
