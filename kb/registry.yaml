@@ -133,3 +133,44 @@ laws:
     ΙΚΑ) βάσει Πινάκων 1, 2 και 3. Καλύπτεται από επίσημο PDF στον φάκελο inbox/.
   last_refreshed: '2026-12-18'
   sha256: 5a8de3469b89759fea15ba9a657e643b28f3d41dba0b912255ce636ca670d3f5
+- id: eedmk-1843b-2020
+  title: ΥΑ ΥΠΕΝ/ΔΑΟΚΑ/43266/1174/2020 — ΕΕΔΜΚ & Δικαιολογητικά
+  domain: core_urban
+  fek: ΦΕΚ Β 1843/13.05.2020
+  urls:
+  - https://www.e-nomothesia.gr/kat-oikodomese/upourgike-apophase-upen-daoka-43266-1174-2020.html
+  status_notes: Εργασίες για τις οποίες απαιτείται Έγκριση Εργασιών Δόμησης Μικρής
+    Κλίμακας (ΕΕΔΜΚ) και απαιτούμενα δικαιολογητικά.
+  last_refreshed: '2026-12-19'
+  sha256: 5f1189a58d90a1bd91b93181ac7978036228061390dfd73a32c56650edfdbe71
+- id: htk-334b-2021
+  title: ΥΑ ΥΠΕΝ/ΔΕΣΕΔΠ/7577/105/2021 — Ηλεκτρονική Ταυτότητα Κτιρίου (ΗΤΚ)
+  domain: uses_cadastre_fees
+  fek: ΦΕΚ Β 334/29.01.2021
+  urls:
+  - https://www.e-nomothesia.gr/kat-oikodomese/upourgike-apophase-upen-desedp-7577-105-2021.html
+  status_notes: Διαδικασία συμπλήρωσης ΗΤΚ για Πιστοποιητικά Πληρότητας και Ελέγχου
+    Κατασκευής.
+  last_refreshed: '2026-12-19'
+  sha256: 013339fc5affb175974958dcc34ad9a27fd629f1c2560781abdc32c41ab88b17
+- id: rights-pd99-2018
+  title: Π.Δ. 99/2018 — Επαγγελματικά Δικαιώματα Διπλωματούχων Μηχανικών
+  domain: uses_cadastre_fees
+  fek: ΦΕΚ Α 187/05.11.2018
+  urls:
+  - https://www.e-nomothesia.gr/kat-epaggelmatika-dikaiomata/proedriko-diatagma-99-2018-phek-187a-5-11-2018.html
+  status_notes: Ρύθμιση του επαγγέλματος του μηχανικού και επαγγελματικά δικαιώματα
+    ανά ειδικότητα.
+  last_refreshed: '2026-12-19'
+  sha256: 0a24e9b62eedae8c1afab6248cbd7c9d404ee140393d920af57c4129a9d468aa
+- id: roads-pd209-1998
+  title: Π.Δ. 209/1998 — Ασφάλεια Υπεραστικής Συγκοινωνίας (Αποστάσεις Κτιρίων από
+    Οδούς)
+  domain: land_heritage
+  fek: ΦΕΚ Α 169/15.07.1998
+  urls:
+  - https://www.e-nomothesia.gr/kat-sygkoinonies/pd-209-1998.html
+  status_notes: Αποστάσεις κτιρίων και εγκαταστάσεων από εθνικό, επαρχιακό και δημοτικό
+    οδικό δίκτυο.
+  last_refreshed: '2026-12-19'
+  sha256: ba7391d538beaf5567066cb5f1671c84e1743d1c348f758368f073b6c8a16431
