@@ -5,7 +5,7 @@ description: Use when the user asks about Greek urban planning, building regulat
 
 # Michanikos — Greek Architect-Engineer Legal Assistant
 
-Local Greek legislation assistant modeled on MichanikosGPT, backed by `$HOME\michanikos-kb\`.
+Local Greek architectural & building-legislation assistant backed by `$HOME\michanikos-kb\`.
 
 ## First Step: Search Local KB
 Run `kb_search.py` before answering any legal question:

@@ -1,6 +1,29 @@
 # Michanikos — Greek Architect-Engineer Assistant for Antigravity
 
-Local, refreshable Greek building-law assistant modeled on MichanikosGPT, packaged for easy 1-click installation and updates on Windows.
+Local, refreshable Greek building-law and engineering assistant packaged for easy 1-click installation and updates on Windows.
+
+![How to Use Michanikos Skills](assets/how-to-use-michanikos.jpg)
+
+## How to Use the Skills
+
+### Do I call a skill once or with every question?
+- **Automatic (recommended):** You usually do **not** need to type any command. Just ask your question in Greek or English — Antigravity automatically selects the matching skill.
+- **Calling a skill explicitly (optional):** Type `/michanikos` (or `/michanikos-calc`, `/michanikos-docs`, etc.) **once at the start of a chat**, either on its own or together with your first question:
+  > `/michanikos What is the minimum ceiling height in the 2023 Building Code?`
+  You do **not** need to repeat the command on follow-up questions in the same chat.
+- **Switching tasks:** Only type a different command when you explicitly want a specific workflow — for example, **`/michanikos-refresh`** after dropping a new FEK PDF into the Desktop **Michanikos Inbox** folder.
+
+### The 5 Skills
+
+| Skill | When to use it | Example prompt |
+| :--- | :--- | :--- |
+| **`michanikos`** | Legal lookups, exact citations (`Law / Article / FEK`), and old ↔ current article mappings (e.g. GOK '85 ↔ NOK) | *"Τι αντιστοιχεί σήμερα στο Άρθρο 9 του ΓΟΚ '85;"* |
+| **`michanikos-calc`** | Deterministic calculations: NOK ratios & Δ/δ, N.4495 fines, permit type, EFKA Table 1, permit levies, parking/AMEA ramps, TEE fees, horizontal ownership shares (`xiliosta` CSV) | *"Υπολόγισε Δ/δ, κάλυψη και φύτευση για οικόπεδο 450 τ.μ., ΣΔ 0.8, ύψος 11 μ."* |
+| **`michanikos-docs`** | Drafting Greek technical reports (`Τεχνικές Εκθέσεις`), document checklists (`e-Άδειες`, `EEDMK`, `HTK`, `PEA`), and DEDDIE declaration templates | *"Φτιάξε Υ.Δ. ΔΕΔΔΗΕ για εργοταξιακή παροχή."* |
+| **`michanikos-review`** | Auditing uploaded architectural plans, PDFs, or specifications against Greek building regulations | *"Έλεγξε αυτό το PDF για συμμόρφωση με ΝΟΚ και ΑμεΑ."* |
+| **`michanikos-refresh`** | Re-indexing or ingesting new official PDFs/DOCX/MD dropped into the Desktop **Michanikos Inbox** shortcut | `/michanikos-refresh` |
+
+---
 
 ## What Is Included
 - **5 Antigravity skills:** `michanikos`, `michanikos-calc`, `michanikos-docs`, `michanikos-review`, `michanikos-refresh`
@@ -29,17 +52,6 @@ Local, refreshable Greek building-law assistant modeled on MichanikosGPT, packag
 ## Ενημέρωση (Update)
 - Κάνε διπλό κλικ στο **`update.bat`**, **ή**
 - Πες στο Antigravity: *«Κάνε update το Michanikos»*.
-
----
-
-## Καθημερινή χρήση (Ελληνικά)
-Απλά γράψε την ερώτησή σου στο chat, π.χ.:
-- *«Τι λέει ο Κτιριοδομικός 2023 για το ελάχιστο ελεύθερο ύψος κατοικίας;»*
-- *«Τι αντιστοιχεί σήμερα στο Άρθρο 9 του ΓΟΚ '85;»*
-- *«Υπολόγισε Δ/δ, κάλυψη και φύτευση για οικόπεδο 450 τ.μ., ΣΔ 0.8, ύψος 11 μ.»*
-- *«Βγάλε μου Πίνακα Χιλιοστών σε CSV για 3 διαμερίσματα.»*
-- *«Φτιάξε Υ.Δ. ΔΕΔΔΗΕ για εργοταξιακή παροχή.»*
-- Για νέο νόμο/ΦΕΚ: ρίξε το PDF στη συντόμευση **Michanikos Inbox** στην Επιφάνεια Εργασίας και γράψε **`/michanikos-refresh`**.
 
 > **Σημείωση:** Για τα 4 παλιά σκαναρισμένα ΦΕΚ (1974–1985), τα αποτελέσματα έχουν σήμανση `inbox-ocr` — να επιβεβαιώνετε πάντα τα ακριβή ψηφία στο πρωτότυπο PDF στον φάκελο `inbox/`.
 
