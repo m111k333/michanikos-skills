@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+*.pyo
+*.tmp
+kb/index.sqlite
+kb/index.sqlite.tmp
+kb/refresh_log.json
+.DS_Store
+Thumbs.db
