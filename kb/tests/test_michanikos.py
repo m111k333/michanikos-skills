@@ -255,6 +255,61 @@ class TestCalc(unittest.TestCase):
         )
         self.assertNotEqual(bad_nok.returncode, 0)
 
+    def test_eadeies_form_saves_xml_to_downloads(self) -> None:
+        import threading
+        import urllib.request
+
+        if str(SCRIPTS) not in sys.path:
+            sys.path.insert(0, str(SCRIPTS))
+        import eadeies_form
+
+        with tempfile.TemporaryDirectory() as tmp:
+            server = eadeies_form.create_server(
+                out_dir=Path(tmp),
+                prefills={"city": "ΘΕΣΣΑΛΟΝΙΚΗ"},
+                idle_seconds=0,
+            )
+            port = server.server_address[1]
+            t = threading.Thread(target=server.serve_forever, daemon=True)
+            t.start()
+            try:
+                with urllib.request.urlopen(f"http://127.0.0.1:{port}/", timeout=5) as resp:
+                    self.assertEqual(resp.status, 200)
+                    page = resp.read().decode("utf-8")
+                    self.assertIn("Αίτηση e-Άδειες σε XML", page)
+                    self.assertIn("ΘΕΣΣΑΛΟΝΙΚΗ", page)
+
+                payload = json.dumps(
+                    {
+                        "city": "ΘΕΣΣΑΛΟΝΙΚΗ",
+                        "tk": "54636",
+                        "plot_area": "412,50",
+                        "owner": "ΠΑΠΑΔΟΠΟΥΛΟΥ",
+                        "share": "100%",
+                    },
+                    ensure_ascii=False,
+                ).encode("utf-8")
+                req = urllib.request.Request(
+                    f"http://127.0.0.1:{port}/save",
+                    data=payload,
+                    headers={"Content-Type": "application/json"},
+                    method="POST",
+                )
+                with urllib.request.urlopen(req, timeout=5) as resp:
+                    self.assertEqual(resp.status, 200)
+                    result = json.loads(resp.read().decode("utf-8"))
+                self.assertTrue(result["ok"])
+                saved = Path(result["path"])
+                self.assertTrue(saved.exists())
+                self.assertEqual(saved.parent.resolve(), Path(tmp).resolve())
+                root = ET.parse(saved).getroot()
+                self.assertEqual(root.findtext("OwnerName"), "ΠΑΠΑΔΟΠΟΥΛΟΥ")
+                self.assertEqual(root.findtext("TK"), "54636")
+            finally:
+                server.shutdown()
+                server.server_close()
+                t.join(timeout=5)
+
 
 class TestRefreshAndSearch(unittest.TestCase):
     def test_inbox_ingest_md_pdf_and_greek_fts5(self) -> None:

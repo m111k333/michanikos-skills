@@ -27,5 +27,10 @@ Drafts structured Greek engineering documents grounded in `$HOME\michanikos-kb\`
    - `yd-deddie.md` — Υπεύθυνη Δήλωση κατάστασης & ημερομηνιών έναρξης για ΔΕΔΔΗΕ
    - `htk-checklist.md` — Checklist φακέλου Ηλεκτρονικής Ταυτότητας Κτιρίου (ΗΤΚ)
    - `pea-kenak-checklist.md` — Checklist επιθεώρησης & συλλογής στοιχείων ΠΕΑ (ΚΕΝΑΚ)
-6. Match output depth to the request — do not pad short checklists or memos. When the user asks for an **e-Άδειες XML form** or **interactive intake form**, write the real `.xml` directly to `$HOME\Downloads\<filename>.xml` when inputs are provided and report the clickable path. Inside the stepped `generative_ui` HTML form (`Βασικά Στοιχεία` → `Δόμηση/Χρήσεις/Στάθμευση` → `Στοιχεία κυρίου του έργου`), do **not** use `a.download` Blob links (Antigravity's sandboxed iframe blocks them — never show a fake `Downloaded` checkmark); instead provide **Αντιγραφή XML** (copies live edited XML and shows a centered green `var(--success)` checkmark + `Copied XML` only on success) plus a status banner showing `Downloads\<filename>.xml` if already written.
+6. Match output depth to the request — do not pad short checklists or memos. When the user asks for an **e-Άδειες XML form**, launch the local browser form hidden in the background (so **Λήψη `.xml`** saves straight to `Downloads\` with a centered green `✓ Downloaded` checkmark):
+   ```powershell
+   $py = if (Test-Path "$HOME\michanikos-kb\python_path.txt") { (Get-Content "$HOME\michanikos-kb\python_path.txt" -Raw).Trim() } else { "python" }
+   Start-Process -FilePath $py -ArgumentList "$HOME\michanikos-kb\scripts\eadeies_form.py" -WindowStyle Hidden
+   ```
+   (Pass `--title`, `--city`, `--tk`, `--plot-area`, `--owner`, `--kaek` when known.) Reply in **1–2 crisp lines** — do not list the form fields in chat or mention internal mechanics.
 7. End drafted documents with a concise reminder that they require review and signature by the licensed TEE engineer before upload to `e-Άδειες` or `HTK`.
