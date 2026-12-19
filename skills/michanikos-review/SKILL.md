@@ -21,4 +21,6 @@ Audits architectural plans, PDFs, or specifications against Greek building regul
 |---|---|---|---|---|
 | ... | ... | ... | PASS / FAIL / Needs-Verification | ... |
 
+   When a provision is codified in **Ν. 5306/2026**, cite **Ν. 5306/2026** first (with the former ΝΟΚ / Ν. 4495/2017 article in parentheses when known).
+
 5. Group remediation items clearly into **Blocking (FAIL)** and **To Verify (Needs-Verification)**, noting local `όροι δόμησης`, `ΠΔ 41/2018` fire study, and `ΣτΕ` status where relevant.

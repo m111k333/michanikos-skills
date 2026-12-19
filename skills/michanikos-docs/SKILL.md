@@ -15,7 +15,7 @@ Drafts structured Greek engineering documents grounded in `$HOME\michanikos-kb\`
    ```
 2. Include a clear header block in the drafted document:
    - Τίτλος Έργου / Ιδιοκτήτης / Θέση Ακινήτου / ΚΑΕΚ (leave `[Συμπληρώστε]` placeholders for unknown facts — never invent them).
-   - Νομικό Πλαίσιο (`Νόμος / Άρθρο / ΦΕΚ` + `last_refreshed` date from the KB).
+   - Νομικό Πλαίσιο (`Νόμος / Άρθρο / ΦΕΚ` + `last_refreshed` date from the KB — prefer **Ν. 5306/2026** first when codified, with former Ν. 4495/2017 or ΝΟΚ article in parentheses when known).
 3. Structure **Τεχνική Έκθεση** cleanly:
    - Αντικείμενο & Περιγραφή Έργου
    - Ισχύον Πολεοδομικό Καθεστώς & Χρήση Γης (Π.Δ. 59/2018 / τοπικό ΓΠΣ-ΤΠΣ)

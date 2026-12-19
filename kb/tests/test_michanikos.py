@@ -344,6 +344,21 @@ class TestRefreshAndSearch(unittest.TestCase):
                 ])
                 self.assertEqual(len(res), 1, f"Failed for variant {art_variant}")
 
+            # Active Code precedence: n5306-2026 outranks older law on identical matching text
+            same_text = "Άρθρο 387 — Υπολογισμός προστίμου\nΕιδική διάταξη τακτοποίησης κατοικίας με συντελεστή δεκαπέντε.\n"
+            (inbox / "old_law.md").write_text(same_text, encoding="utf-8")
+            (inbox / "n5306_2026_test.md").write_text(same_text, encoding="utf-8")
+            subprocess.run(
+                [sys.executable, str(REFRESH), "--inbox-only", "--kb-dir", str(kb)],
+                capture_output=True, text=True, encoding="utf-8", check=True,
+            )
+            ranked = run_json([
+                sys.executable, str(SEARCH), "--kb-dir", str(kb), "--json",
+                "--query", "τακτοποίησης κατοικίας δεκαπέντε",
+            ])
+            self.assertGreaterEqual(len(ranked), 2)
+            self.assertIn("n5306-2026", ranked[0]["law_id"])
+
     def test_clean_pdf_text_cmap_and_spa_guard(self) -> None:
         if str(SCRIPTS) not in sys.path:
             sys.path.insert(0, str(SCRIPTS))

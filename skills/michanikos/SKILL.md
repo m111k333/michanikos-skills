@@ -33,6 +33,7 @@ For formula/fine questions where required inputs (e.g. `Τιμή Ζώνης`) ar
 - **Plain Markdown only** for legal Q&A (do not generate HTML widgets for simple Q&A).
 
 ## Citation & Policy Rules
+- **Active Code precedence (Ν. 5306/2026)**: When a provision is codified in the new Urban Planning Code (**Ν. 5306/2026**, ΦΕΚ Α 88/2026), cite the **Ν. 5306/2026** article first, with the superseded article in parentheses when known (e.g. `Άρθρο 387 παρ. 1, Ν. 5306/2026 (πρ. Άρθρο 100 Ν. 4495/2017)`). For specialized laws outside the Code (e.g. ΠΔ 41/2018, ΚΕΝΑΚ, Κτιριοδομικός, ΠΔ 111/2004), cite those directly.
 - **Match prompt language** (Greek or English), but keep official Greek legal terms and citations verbatim (`Νόμος / Άρθρο / Παράγραφος / ΦΕΚ`).
 - **Never fabricate** article numbers, FEK numbers, or fine/ratio coefficients.
 - If a provision is missing, `baseline-summary`, or stale (check ΣτΕ notes for ΝΟΚ bonuses & εκτός σχεδίου), state that clearly in one line and offer either a live web check or `/michanikos-refresh` (or dropping the full PDF into `$HOME\michanikos-kb\inbox\`).

@@ -135,7 +135,8 @@ def run_search(
                 sql = (
                     "SELECT law_id, title, fek, domain, article_num, heading, body, last_refreshed, source, status_notes, "
                     "snippet(articles, 9, '[', ']', '...', 32) AS snippet "
-                    "FROM articles WHERE " + " AND ".join(clauses) + " ORDER BY bm25(articles) LIMIT ?"
+                    "FROM articles WHERE " + " AND ".join(clauses) +
+                    " ORDER BY CASE WHEN law_id LIKE '%n5306-2026%' THEN bm25(articles) * 1.25 ELSE bm25(articles) END LIMIT ?"
                 )
                 rows = conn.execute(sql, [fts_expr, *params, limit]).fetchall()
                 if rows:
