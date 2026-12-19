@@ -33,6 +33,8 @@ $py = if (Test-Path "$HOME\michanikos-kb\python_path.txt") { (Get-Content "$HOME
 - **e-Άδειες XML** (`tee-fees --xml-out` / XML requests): launch the local browser form so **Λήψη `.xml`** saves straight to `Downloads\` and shows a centered green `✓ Downloaded` checkmark:
   ```powershell
   $py = if (Test-Path "$HOME\michanikos-kb\python_path.txt") { (Get-Content "$HOME\michanikos-kb\python_path.txt" -Raw).Trim() } else { "python" }
-  Start-Process -FilePath $py -ArgumentList "$HOME\michanikos-kb\scripts\eadeies_form.py" -WindowStyle Hidden
+  $formArgs = @("$HOME\michanikos-kb\scripts\eadeies_form.py") # append e.g. '--title','Ανέγερση κατοικίας' when known
+  $quoted = ($formArgs | ForEach-Object { '"' + ($_ -replace '"','\"') + '"' }) -join ' '
+  Start-Process -FilePath $py -ArgumentList $quoted -WindowStyle Hidden
   ```
   (Pass `--title`, `--city`, `--tk`, `--plot-area`, `--owner`, `--kaek` when known.) Reply in **1–2 crisp lines** — do not repeat the form's fields in chat or mention internal mechanics.

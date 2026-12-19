@@ -30,7 +30,9 @@ Drafts structured Greek engineering documents grounded in `$HOME\michanikos-kb\`
 6. Match output depth to the request — do not pad short checklists or memos. When the user asks for an **e-Άδειες XML form**, launch the local browser form hidden in the background (so **Λήψη `.xml`** saves straight to `Downloads\` with a centered green `✓ Downloaded` checkmark):
    ```powershell
    $py = if (Test-Path "$HOME\michanikos-kb\python_path.txt") { (Get-Content "$HOME\michanikos-kb\python_path.txt" -Raw).Trim() } else { "python" }
-   Start-Process -FilePath $py -ArgumentList "$HOME\michanikos-kb\scripts\eadeies_form.py" -WindowStyle Hidden
+   $formArgs = @("$HOME\michanikos-kb\scripts\eadeies_form.py") # append e.g. '--title','Ανέγερση κατοικίας' when known
+   $quoted = ($formArgs | ForEach-Object { '"' + ($_ -replace '"','\"') + '"' }) -join ' '
+   Start-Process -FilePath $py -ArgumentList $quoted -WindowStyle Hidden
    ```
    (Pass `--title`, `--city`, `--tk`, `--plot-area`, `--owner`, `--kaek` when known.) Reply in **1–2 crisp lines** — do not list the form fields in chat or mention internal mechanics.
 7. End drafted documents with a concise reminder that they require review and signature by the licensed TEE engineer before upload to `e-Άδειες` or `HTK`.

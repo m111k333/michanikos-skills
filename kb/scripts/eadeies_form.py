@@ -434,6 +434,15 @@ def create_server(
                 self.send_response(404)
                 self.end_headers()
                 return
+            origin = self.headers.get("Origin", "")
+            if origin and not origin.startswith(("http://127.0.0.1:", "http://localhost:")):
+                self.send_response(403)
+                self.end_headers()
+                return
+            if not self.headers.get("Content-Type", "").lower().startswith("application/json"):
+                self.send_response(415)
+                self.end_headers()
+                return
             try:
                 length = int(self.headers.get("Content-Length", "0"))
                 raw = self.rfile.read(length)

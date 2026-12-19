@@ -289,6 +289,17 @@ class TestCalc(unittest.TestCase):
                     },
                     ensure_ascii=False,
                 ).encode("utf-8")
+                bad_req = urllib.request.Request(
+                    f"http://127.0.0.1:{port}/save",
+                    data=payload,
+                    headers={"Content-Type": "text/plain"},
+                    method="POST",
+                )
+                import urllib.error
+                with self.assertRaises(urllib.error.HTTPError) as ctx:
+                    urllib.request.urlopen(bad_req, timeout=5)
+                self.assertEqual(ctx.exception.code, 415)
+
                 req = urllib.request.Request(
                     f"http://127.0.0.1:{port}/save",
                     data=payload,
