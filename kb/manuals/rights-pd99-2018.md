@@ -6,7 +6,7 @@ fek: ΦΕΚ Α 187/05.11.2018
 source: web
 source_url: https://www.e-nomothesia.gr/kat-epaggelmatika-dikaiomata/proedriko-diatagma-99-2018-phek-187a-5-11-2018.html
 last_refreshed: '2026-12-19'
-sha256: 0a24e9b62eedae8c1afab6248cbd7c9d404ee140393d920af57c4129a9d468aa
+sha256: bcb461145949182a4a7df5af7b6a2cf8e1917359ff29376e479758fef28f1fc4
 ---
 
 0
@@ -1653,7 +1653,7 @@ https://www.e-nomothesia.gr
 Τρί 06 Νοεμβρίου 2018 16:01
 
 Έχει διαβαστεί
-39898
+39899
 φορές
 
 Ετικέτες:

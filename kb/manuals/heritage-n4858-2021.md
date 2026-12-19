@@ -6,8 +6,8 @@ domain: land_heritage
 fek: ΦΕΚ Α 220/19.11.2021
 source: web
 source_url: https://www.e-nomothesia.gr/kat-politismos/nomos-4858-2021-phek-220a-19-11-2021.html
-last_refreshed: '2026-12-18'
-sha256: 727d62f1a86f8068fb3fbe7759f0ae7fac73a003dd1db6f3e36ae75715690ac4
+last_refreshed: '2026-12-19'
+sha256: 79bb7d34db2cdd34b3f6477e7915df4fe9193e663632a64ed7161c8c5b333625
 ---
 
 0
@@ -1489,7 +1489,7 @@ https://www.e-nomothesia.gr
 Σαβ 20 Νοεμβρίου 2021 10:55
 
 Έχει διαβαστεί
-51170
+51172
 φορές
 
 Ετικέτες:

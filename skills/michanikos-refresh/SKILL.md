@@ -1,30 +1,32 @@
 ---
 name: michanikos-refresh
-description: Use when the user asks to refresh, update, sync, re-index, or ingest new Greek law manuals, PDFs, DOCX files, or ministerial decisions into the Michanikos knowledge base.
+description: Use when the user asks to update, refresh, sync, or re-index the Michanikos Greek building-law knowledge base, or after dropping personal PDFs/DOCX/MD files into Michanikos Inbox.
 ---
 
-# Michanikos Refresh — Sync & Ingest Greek Law Manuals
+# Michanikos Refresh — Pull Updates & Re-index
 
-Updates `$HOME\michanikos-kb\manuals\` and rebuilds the Greek-accent-insensitive SQLite FTS5 index (`index.sqlite`).
+Updates your local `$HOME\michanikos-kb\` from the maintained GitHub repository and rebuilds the Greek-accent-insensitive SQLite FTS5 index (`index.sqlite`).
 
-## Commands
-- Full refresh (web sources + `inbox/` + reindex):
-  ```powershell
-  python $HOME\michanikos-kb\scripts\kb_refresh.py --all
-  ```
-- Single law:
-  ```powershell
-  python $HOME\michanikos-kb\scripts\kb_refresh.py --law <law_id>
-  ```
-- Local `inbox/` PDFs/DOCX/MD only:
-  ```powershell
-  python $HOME\michanikos-kb\scripts\kb_refresh.py --inbox-only
-  ```
-- Rebuild search index only:
-  ```powershell
-  python $HOME\michanikos-kb\scripts\kb_refresh.py --reindex-only
-  ```
+## 1. Pull Latest Maintained Law Updates (Recommended)
+1. Read the repository path from `$HOME\michanikos-kb\repo_path.txt`.
+2. Pull the latest updates and reinstall (this updates skills + `manuals/` and rebuilds `index.sqlite`, while preserving any personal files in `inbox/`):
+   ```powershell
+   $repo = (Get-Content -LiteralPath "$env:USERPROFILE\michanikos-kb\repo_path.txt" -Raw).Trim()
+   git -C $repo pull --ff-only
+   powershell -NoProfile -ExecutionPolicy Bypass -File "$repo\install.ps1"
+   ```
+3. Confirm to the user that the pull, re-index, and verification tests succeeded.
 
-## Reporting Rules
-- Read `$HOME\michanikos-kb\refresh_log.json` after running and report counts for: **updated**, **unchanged**, **blocked**, **failed**, **inbox ingested**, and **indexed_sections**.
-- If a public Greek legal site returns `blocked` (HTTP 403/Cloudflare/anti-bot), do **not** attempt to bypass it. Tell the user the existing manual was preserved untouched, and suggest dropping the official PDF/DOCX into `$HOME\michanikos-kb\inbox\` and running `--inbox-only`.
+> If `repo_path.txt` is missing, ask the user where their `michanikos-repo` clone lives or suggest double-clicking `update.bat` inside the repo folder.
+
+## 2. Optional Personal Documents in `inbox/`
+If the user dropped personal PDFs, DOCX, or Markdown files into `$HOME\michanikos-kb\inbox\` (Desktop shortcut **Michanikos Inbox**):
+```powershell
+python $HOME\michanikos-kb\scripts\kb_refresh.py --inbox-only
+```
+Then read `$HOME\michanikos-kb\refresh_log.json` and report the **inbox ingested** count and **indexed_sections**.
+
+## 3. Rebuild Search Index Only
+```powershell
+python $HOME\michanikos-kb\scripts\kb_refresh.py --reindex-only
+```

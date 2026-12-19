@@ -1,6 +1,6 @@
-# Michanikos — Greek Architect-Engineer Assistant for Antigravity
+# Michanikos — Βοηθός για Αρχιτέκτονες Μηχανικούς (Antigravity)
 
-Local, refreshable Greek building-law and engineering assistant packaged for easy 1-click installation and updates on Windows.
+Τοπική, ανανεώσιμη βάση ελληνικής πολεοδομικής & αρχιτεκτονικής νομοθεσίας (72 manuals) και υπολογιστές για **Αρχιτέκτονες Μηχανικούς** (Greek Architect-Engineers), με εγκατάσταση και ενημερώσεις με 1 κλικ σε Windows.
 
 ![How to Use Michanikos Skills](assets/how-to-use-michanikos.jpg)
 
@@ -21,16 +21,13 @@ Local, refreshable Greek building-law and engineering assistant packaged for eas
 | **`michanikos-calc`** | Deterministic calculations: NOK ratios & Δ/δ, N.4495 fines, permit type, EFKA Table 1, permit levies, parking/AMEA ramps, TEE fees, horizontal ownership shares (`xiliosta` CSV) | *"Υπολόγισε Δ/δ, κάλυψη και φύτευση για οικόπεδο 450 τ.μ., ΣΔ 0.8, ύψος 11 μ."* |
 | **`michanikos-docs`** | Drafting Greek technical reports (`Τεχνικές Εκθέσεις`), document checklists (`e-Άδειες`, `EEDMK`, `HTK`, `PEA`), and DEDDIE declaration templates | *"Φτιάξε Υ.Δ. ΔΕΔΔΗΕ για εργοταξιακή παροχή."* |
 | **`michanikos-review`** | Auditing uploaded architectural plans, PDFs, or specifications against Greek building regulations | *"Έλεγξε αυτό το PDF για συμμόρφωση με ΝΟΚ και ΑμεΑ."* |
-| **`michanikos-refresh`** | Re-indexing or ingesting new official PDFs/DOCX/MD dropped into the Desktop **Michanikos Inbox** shortcut | `/michanikos-refresh` |
+| **`michanikos-refresh`** | Pulling the latest maintained law updates from GitHub, or ingesting optional personal PDFs dropped into the Desktop **Michanikos Inbox** shortcut | `/michanikos-refresh` |
 
 ---
 
 ## What Is Included
 - **5 Antigravity skills:** `michanikos`, `michanikos-calc`, `michanikos-docs`, `michanikos-review`, `michanikos-refresh`
-- **Greek law knowledge base (`kb/`):**
-  - Codified manuals: ΝΟΚ (Ν.4067/2012), Ν.4495/2017, Κτιριοδομικός 2023 (ΦΕΚ Β 3985/2023), ΑμεΑ 2020 (ΦΕΚ Β 2998/2020), Ν.4759/2020 (ΦΕΚ Α 245/2020), Π.Δ. 41/2018 (Πυροπροστασία), ΚΕΝΑΚ, Ν.4858/2021 (Αρχαιότητες/Διατηρητέα), Π.Δ. 59/2018 (Χρήσεις γης), Ν.2664/1998 (Κτηματολόγιο)
-  - Historical FEKs (original scanned PDFs included in `kb/inbox/`): Π.Δ. 24/31.5.1985 (ΦΕΚ Δ 270/85), Π.Δ. 24.4.1985 (ΦΕΚ Δ 181/85), Π.Δ. 2.3.1981 (ΦΕΚ Δ 138/81), Π.Δ. 696/1974 (ΦΕΚ Α 301/74)
-  - Curated crosswalk (`crosswalk-articles.md`): old ↔ current article mappings (ΓΟΚ '85 ↔ ΝΟΚ, Κτιριοδομικός 1989 ↔ 2023, Ν.4178/2013 ↔ Ν.4495/2017, etc.)
+- **Greek law knowledge base (`kb/manuals/`):** Centrally maintained codified manuals ready to search offline (raw PDFs stay with the maintainer to keep updates fast and lightweight; `kb/inbox/` remains available locally for your own optional PDFs)
 - **Deterministic calculators (`kb/scripts/calc.py`):** `nok`, `avthaireta`, `permit`, `parking-amea`, `tee-fees`, `efka-pinakas1`, `levies`, `xiliosta`
 - **Templates (`kb/templates/`):** Υ.Δ. ΔΕΔΔΗΕ, ΗΤΚ checklist, ΠΕΑ/ΚΕΝΑΚ checklist
 
@@ -50,10 +47,11 @@ Local, refreshable Greek building-law and engineering assistant packaged for eas
 ---
 
 ## Ενημέρωση (Update)
+Οι ενημερώσεις της νομοθεσίας γίνονται κεντρικά και δημοσιεύονται στο GitHub. Για να πάρεις την τελευταία έκδοση:
 - Κάνε διπλό κλικ στο **`update.bat`**, **ή**
-- Πες στο Antigravity: *«Κάνε update το Michanikos»*.
+- Πες στο Antigravity: *«Κάνε update το Michanikos»* (ή `/michanikos-refresh`).
 
-> **Σημείωση:** Για τα 4 παλιά σκαναρισμένα ΦΕΚ (1974–1985), τα αποτελέσματα έχουν σήμανση `inbox-ocr` — να επιβεβαιώνετε πάντα τα ακριβή ψηφία στο πρωτότυπο PDF στον φάκελο `inbox/`.
+> **Σημείωση:** Για παλιά σκαναρισμένα ΦΕΚ (1974–1985), τα αποτελέσματα έχουν σήμανση `inbox-ocr` — να επιβεβαιώνετε πάντα τα ακριβή ψηφία στο επίσημο ΦΕΚ. Μπορείτε προαιρετικά να προσθέτετε προσωπικά PDF/DOCX/MD στον φάκελο **Michanikos Inbox** και να τρέχετε `/michanikos-refresh`.
 
 ---
 

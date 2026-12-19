@@ -27,7 +27,7 @@ Write-Host "Using: $pyVer"
 
 # 2. Install Python dependencies
 Write-Host 'Installing Python packages...' -ForegroundColor Cyan
-& python -m pip install --upgrade --quiet -r (Join-Path $RepoRoot 'requirements.txt')
+& python -m pip install --quiet -r (Join-Path $RepoRoot 'requirements.txt')
 if ($LASTEXITCODE -ne 0) {
     throw "pip install failed with exit code $LASTEXITCODE"
 }
@@ -44,16 +44,21 @@ Get-ChildItem -LiteralPath (Join-Path $RepoRoot 'skills') -Directory | ForEach-O
     Write-Host "  + skill: $($_.Name)"
 }
 
-# 4. Copy Knowledge Base additively (preserves any local PDFs added later to inbox\)
+# 4. Sync Knowledge Base (replace manuals/ cleanly to drop removed laws; preserve personal files in inbox\)
 Write-Host "Syncing knowledge base to $KbTarget ..." -ForegroundColor Cyan
 New-Item -ItemType Directory -Force -Path $KbTarget | Out-Null
+$manualsTarget = Join-Path $KbTarget 'manuals'
+if (Test-Path -LiteralPath $manualsTarget) {
+    Remove-Item -LiteralPath $manualsTarget -Recurse -Force
+}
 Copy-Item -Path (Join-Path $RepoRoot 'kb\*') -Destination $KbTarget -Recurse -Force
+[System.IO.File]::WriteAllText((Join-Path $KbTarget 'repo_path.txt'), $RepoRoot, [System.Text.UTF8Encoding]::new($false))
 
-# 5. Rebuild SQLite FTS5 index atomically
+# 5. Re-ingest any personal inbox\ files and rebuild SQLite FTS5 index atomically
 Write-Host 'Rebuilding Greek law search index...' -ForegroundColor Cyan
-& python (Join-Path $KbTarget 'scripts\kb_refresh.py') --reindex-only
+& python (Join-Path $KbTarget 'scripts\kb_refresh.py') --inbox-only
 if ($LASTEXITCODE -ne 0) {
-    throw "kb_refresh.py --reindex-only failed with exit code $LASTEXITCODE"
+    throw "kb_refresh.py --inbox-only failed with exit code $LASTEXITCODE"
 }
 
 # 6. Desktop shortcut to inbox\

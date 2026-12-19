@@ -5,8 +5,8 @@ domain: uses_cadastre_fees
 fek: ΦΕΚ Α 114/29.06.2018
 source: web
 source_url: https://www.e-nomothesia.gr/kat-oikodomese/proedriko-diatagma-59-2018-phek-114a-29-6-2018.html
-last_refreshed: '2026-12-18'
-sha256: eab4d3a91cf8dd5728a9b3b45689a8f1992a816cc2b8ad64fd1e81ec6471a7ab
+last_refreshed: '2026-12-19'
+sha256: 41f0511c0c4d52a57506612799b805526c55460eec808e0b12e55fea8f474c6c
 ---
 
 0
@@ -1032,7 +1032,7 @@ https://www.e-nomothesia.gr
 Παρ 29 Ιουνίου 2018 23:35
 
 Έχει διαβαστεί
-52507
+52508
 φορές
 
 Ετικέτες:

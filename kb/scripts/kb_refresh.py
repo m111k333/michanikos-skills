@@ -12,6 +12,7 @@ import sqlite3
 import subprocess
 import sys
 import tempfile
+import time
 import unicodedata
 from pathlib import Path
 from typing import Any
@@ -28,7 +29,6 @@ if hasattr(sys.stderr, "reconfigure"):
     sys.stderr.reconfigure(encoding="utf-8")
 
 DEFAULT_KB_DIR = Path.home() / "michanikos-kb"
-ARTICLE_RE = re.compile(r"^(?:##\s*)?(Άρθρο|Αρθρο|ΑΡΘΡΟ|ΆΡΘΡΟ)\s+(\d+[Α-Ωα-ω]?)(.*)$", re.MULTILINE | re.IGNORECASE)
 BLOCK_MARKERS = (
     "cf-browser-verification",
     "challenge-platform",
@@ -328,6 +328,24 @@ def ocr_pdf_windows(path: Path, dpi: int = 180) -> str:
         return out_path.read_text(encoding="utf-8")
 
 
+def needs_ocr(raw: str) -> bool:
+    """Return True if extracted PDF text is empty or garbled (broken CMap / legacy encoding)."""
+    if len(raw.strip()) < 100:
+        return True
+    non_ws = re.sub(r"\s+", "", raw)
+    n = len(non_ws)
+    if n == 0:
+        return True
+    ctrl = len(re.findall(r"[\x00-\x08\x0b\x0c\x0e-\x1f]", non_ws))
+    latin_hi = len(re.findall(r"[À-ÿ]", non_ws))
+    greek = len(re.findall(r"[\u0370-\u03ff]", non_ws))
+    if ctrl / n > 0.05:
+        return True
+    if latin_hi / n > 0.15 and greek / n < 0.10:
+        return True
+    return False
+
+
 def extract_inbox_file(path: Path) -> tuple[str, str]:
     ext = path.suffix.lower()
     if ext == ".pdf":
@@ -338,7 +356,7 @@ def extract_inbox_file(path: Path) -> tuple[str, str]:
             doc.close()
         raw = "\n\n".join(pages)
         source_kind = "inbox"
-        if len(raw.strip()) < 100:
+        if needs_ocr(raw):
             raw = ocr_pdf_windows(path)
             source_kind = "inbox-ocr"
         return clean_pdf_text(raw), source_kind
@@ -354,7 +372,7 @@ def extract_inbox_file(path: Path) -> tuple[str, str]:
     return path.read_text(encoding="utf-8"), "inbox"
 
 
-def ingest_inbox(kb_dir: Path) -> list[dict[str, Any]]:
+def ingest_inbox(kb_dir: Path, prune: bool = False) -> list[dict[str, Any]]:
     inbox_dir = kb_dir / "inbox"
     manuals_dir = kb_dir / "manuals"
     manuals_dir.mkdir(parents=True, exist_ok=True)
@@ -362,6 +380,7 @@ def ingest_inbox(kb_dir: Path) -> list[dict[str, Any]]:
         return []
 
     results: list[dict[str, Any]] = []
+    seen_law_ids: set[str] = set()
     for path in sorted(inbox_dir.iterdir()):
         if not path.is_file():
             continue
@@ -372,6 +391,7 @@ def ingest_inbox(kb_dir: Path) -> list[dict[str, Any]]:
 
         slug = slugify(path.name)
         law_id = f"inbox-{slug}"
+        seen_law_ids.add(law_id)
         out_path = manuals_dir / f"{law_id}.md"
         raw_sha = hashlib.sha256(path.read_bytes()).hexdigest()
 
@@ -413,6 +433,12 @@ def ingest_inbox(kb_dir: Path) -> list[dict[str, Any]]:
         }
         out_path.write_text(format_frontmatter(meta, normalized), encoding="utf-8")
         results.append({"file": path.name, "law_id": law_id, "status": "ingested", "chars": len(normalized)})
+
+    if prune:
+        for md_path in sorted(manuals_dir.glob("inbox-*.md")):
+            if md_path.stem not in seen_law_ids:
+                md_path.unlink()
+                results.append({"file": md_path.name, "law_id": md_path.stem, "status": "pruned"})
     return results
 
 
@@ -446,6 +472,13 @@ def rebuild_index(kb_dir: Path) -> int:
     if tmp_path.exists():
         tmp_path.unlink()
 
+    registry = load_registry(kb_dir)
+    notes_by_id = {
+        str(e.get("id")): str(e.get("status_notes") or "")
+        for e in (registry.get("laws") or [])
+        if e.get("id")
+    }
+
     conn = sqlite3.connect(str(tmp_path))
     indexed = 0
     try:
@@ -463,11 +496,12 @@ def rebuild_index(kb_dir: Path) -> int:
                 last_refreshed,
                 source,
                 search_text,
+                status_notes UNINDEXED,
                 tokenize='unicode61 remove_diacritics 2'
             )
             """
         )
-        rows: list[tuple[str, str, str, str, str, str, str, str, str, str]] = []
+        rows: list[tuple[str, str, str, str, str, str, str, str, str, str, str]] = []
         for md_path in sorted(manuals_dir.glob("*.md")):
             raw = md_path.read_text(encoding="utf-8")
             meta, body = parse_frontmatter(raw)
@@ -477,18 +511,19 @@ def rebuild_index(kb_dir: Path) -> int:
             domain = str(meta.get("domain") or "general")
             last_refreshed = str(meta.get("last_refreshed") or today_iso())
             source = str(meta.get("source") or "manual")
+            status_notes = str(meta.get("status_notes") or notes_by_id.get(law_id, ""))
 
             for article_num, heading, sec_body in split_sections(body):
                 if not sec_body and not heading:
                     continue
                 folded = fold_text(f"{law_id} {title} {fek} {heading} {sec_body}")
-                rows.append((law_id, title, fek, domain, article_num, heading, sec_body, last_refreshed, source, folded))
+                rows.append((law_id, title, fek, domain, article_num, heading, sec_body, last_refreshed, source, folded, status_notes))
 
         conn.executemany(
             """
             INSERT INTO articles (
-                law_id, title, fek, domain, article_num, heading, body, last_refreshed, source, search_text
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                law_id, title, fek, domain, article_num, heading, body, last_refreshed, source, search_text, status_notes
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
             rows,
         )
@@ -500,43 +535,198 @@ def rebuild_index(kb_dir: Path) -> int:
     return indexed
 
 
+CATALOG_URL = "https://michanikosgpt.gr/nomothesia"
+CATALOG_SECTIONS = (
+    "kodikas",
+    "adeies",
+    "ektos",
+    "afthaireta",
+    "ktirio",
+    "energeia",
+    "parking",
+    "ktima",
+    "epaggelma",
+    "perivallon",
+    "kye",
+    "gok",
+    "odigoi",
+    "symplirimatika",
+)
+
+
+def check_michanikosgpt_catalog(kb_dir: Path, client: httpx.Client) -> dict[str, Any]:
+    """Fetch public MichanikosGPT catalog titles and diff against previous local snapshot."""
+    diff_path = kb_dir / "catalog_diff.md"
+    snapshot_path = kb_dir / "catalog_snapshot.json"
+    result: dict[str, Any] = {
+        "status": "failed",
+        "catalog_updated": "",
+        "total": 0,
+        "added_count": 0,
+        "removed_count": 0,
+        "diff_file": str(diff_path),
+    }
+    try:
+        resp = client.get(CATALOG_URL)
+    except Exception as exc:
+        result["reason"] = f"{CATALOG_URL}: {exc}"
+        return result
+
+    if is_blocked_html(resp.status_code, resp.text):
+        result["status"] = "blocked"
+        result["reason"] = f"{CATALOG_URL}: HTTP {resp.status_code} or anti-bot challenge"
+        return result
+    if resp.status_code != 200:
+        result["reason"] = f"{CATALOG_URL}: HTTP {resp.status_code}"
+        return result
+
+    soup = BeautifulSoup(resp.text, "html.parser")
+    full_text = " ".join(soup.get_text(" ", strip=True).split())
+    date_m = re.search(r"Ενημέρωση καταλόγου:\s*([0-9]+\s+\S+\s+[0-9]{4})", full_text)
+    catalog_updated = date_m.group(1).strip() if date_m else ""
+
+    sections_data: dict[str, list[str]] = {}
+    total = 0
+    for sid in CATALOG_SECTIONS:
+        sec = soup.find(id=sid)
+        if not sec:
+            sections_data[sid] = []
+            continue
+        items = [" ".join(li.get_text(" ", strip=True).split()) for li in sec.find_all("li")]
+        items = [it for it in items if it]
+        sections_data[sid] = items
+        total += len(items)
+
+    if total == 0:
+        result["reason"] = f"{CATALOG_URL}: parsed 0 catalog entries (layout may have changed)"
+        return result
+
+    old_snapshot: dict[str, Any] | None = None
+    if snapshot_path.exists():
+        try:
+            old_snapshot = json.loads(snapshot_path.read_text(encoding="utf-8"))
+        except Exception:
+            old_snapshot = None
+
+    added_by_sec: dict[str, list[str]] = {}
+    removed_by_sec: dict[str, list[str]] = {}
+    added_count = 0
+    removed_count = 0
+    if old_snapshot and isinstance(old_snapshot.get("sections"), dict):
+        old_secs = old_snapshot["sections"]
+        for sid in CATALOG_SECTIONS:
+            old_set = set(old_secs.get(sid) or [])
+            new_list = sections_data[sid]
+            new_set = set(new_list)
+            added = [x for x in new_list if x not in old_set]
+            removed = [x for x in (old_secs.get(sid) or []) if x not in new_set]
+            if added:
+                added_by_sec[sid] = added
+                added_count += len(added)
+            if removed:
+                removed_by_sec[sid] = removed
+                removed_count += len(removed)
+
+    new_snapshot = {
+        "checked_at": dt.datetime.now().isoformat(timespec="seconds"),
+        "source_url": CATALOG_URL,
+        "catalog_updated": catalog_updated,
+        "total": total,
+        "sections": sections_data,
+    }
+    snapshot_path.write_text(json.dumps(new_snapshot, ensure_ascii=False, indent=2), encoding="utf-8")
+
+    lines = [
+        "# MichanikosGPT Catalog Diff",
+        "",
+        f"- **Checked at:** {new_snapshot['checked_at']}",
+        f"- **Catalog updated:** {catalog_updated or 'unknown'}",
+        f"- **Total entries:** {total}",
+    ]
+    if old_snapshot is None:
+        lines.append("- **Status:** Initial snapshot captured (future runs will show added/removed entries).")
+    else:
+        lines.append(f"- **Previous check:** {old_snapshot.get('checked_at', 'unknown')} (total {old_snapshot.get('total', 0)})")
+        lines.append(f"- **Added:** {added_count} | **Removed:** {removed_count}")
+        if added_by_sec:
+            lines.append("")
+            lines.append("## Added")
+            for sid, items in added_by_sec.items():
+                lines.append(f"### #{sid} (+{len(items)})")
+                for it in items:
+                    lines.append(f"- {it}")
+        if removed_by_sec:
+            lines.append("")
+            lines.append("## Removed")
+            for sid, items in removed_by_sec.items():
+                lines.append(f"### #{sid} (-{len(items)})")
+                for it in items:
+                    lines.append(f"- {it}")
+        if not added_by_sec and not removed_by_sec:
+            lines.append("")
+            lines.append("No catalog changes since last snapshot.")
+
+    diff_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+    result.update({
+        "status": "ok",
+        "catalog_updated": catalog_updated,
+        "total": total,
+        "added_count": added_count,
+        "removed_count": removed_count,
+        "initial_snapshot": old_snapshot is None,
+    })
+    return result
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Refresh Michanikos KB manuals and rebuild SQLite FTS5 index.")
     mode = parser.add_mutually_exclusive_group()
-    mode.add_argument("--all", action="store_true", help="Refresh web sources, ingest inbox/, and reindex.")
+    mode.add_argument("--all", action="store_true", help="Refresh web sources, check catalog, ingest inbox/, and reindex.")
     mode.add_argument("--law", type=str, help="Refresh a single law id from registry.yaml and reindex.")
     mode.add_argument("--inbox-only", action="store_true", help="Ingest inbox/ files and reindex only.")
     mode.add_argument("--reindex-only", action="store_true", help="Rebuild index.sqlite from manuals/ only.")
+    mode.add_argument("--catalog-only", action="store_true", help="Check MichanikosGPT catalog diff only.")
+    parser.add_argument("--skip-catalog", action="store_true", help="Skip MichanikosGPT catalog diff check.")
+    parser.add_argument("--prune-inbox", action="store_true", help="Remove manuals/inbox-*.md whose source file is no longer in inbox/.")
     parser.add_argument("--kb-dir", type=Path, default=DEFAULT_KB_DIR, help="Path to michanikos-kb directory.")
     args = parser.parse_args()
 
     kb_dir: Path = args.kb_dir
-    do_web = not args.inbox_only and not args.reindex_only
-    do_inbox = not args.reindex_only and not args.law
+    do_web = not args.inbox_only and not args.reindex_only and not args.catalog_only
+    do_inbox = not args.reindex_only and not args.law and not args.catalog_only
+    do_catalog = args.catalog_only or (do_web and not args.law and not args.skip_catalog)
+    do_reindex = not args.catalog_only
 
     web_results: list[dict[str, Any]] = []
     inbox_results: list[dict[str, Any]] = []
+    catalog_result: dict[str, Any] | None = None
 
-    if do_web:
-        registry = load_registry(kb_dir)
-        laws = registry.get("laws") or []
-        targets = [l for l in laws if l.get("id") == args.law] if args.law else laws
-        if args.law and not targets:
-            print(f"ERROR: law id '{args.law}' not found in registry.yaml", file=sys.stderr)
-            return 2
+    if do_web or do_catalog:
         with httpx.Client(
-            timeout=15.0,
+            timeout=20.0,
             follow_redirects=True,
             headers={"User-Agent": "MichanikosKB/1.0 (Greek Architect-Engineer Reference Sync)"},
         ) as client:
-            for entry in targets:
-                web_results.append(refresh_web_law(client, kb_dir, entry))
-        save_registry(kb_dir, registry)
+            if do_web:
+                registry = load_registry(kb_dir)
+                laws = registry.get("laws") or []
+                targets = [l for l in laws if l.get("id") == args.law] if args.law else laws
+                if args.law and not targets:
+                    print(f"ERROR: law id '{args.law}' not found in registry.yaml", file=sys.stderr)
+                    return 2
+                for idx, entry in enumerate(targets):
+                    if idx > 0:
+                        time.sleep(0.4)
+                    web_results.append(refresh_web_law(client, kb_dir, entry))
+                save_registry(kb_dir, registry)
+            if do_catalog:
+                catalog_result = check_michanikosgpt_catalog(kb_dir, client)
 
     if do_inbox:
-        inbox_results = ingest_inbox(kb_dir)
+        inbox_results = ingest_inbox(kb_dir, prune=args.prune_inbox)
 
-    indexed = rebuild_index(kb_dir)
+    indexed = rebuild_index(kb_dir) if do_reindex else 0
 
     summary = {
         "timestamp": dt.datetime.now().isoformat(timespec="seconds"),
@@ -547,6 +737,7 @@ def main() -> int:
             "failed": [r for r in web_results if r["status"] == "failed"],
         },
         "inbox": inbox_results,
+        "catalog": catalog_result,
         "indexed_sections": indexed,
     }
     log_path = kb_dir / "refresh_log.json"
@@ -559,13 +750,27 @@ def main() -> int:
         f"failed={len(summary['web']['failed'])} | "
         f"inbox={len(inbox_results)} | indexed_sections={indexed}"
     )
+    if catalog_result:
+        if catalog_result["status"] == "ok":
+            tag = "initial snapshot" if catalog_result.get("initial_snapshot") else f"+{catalog_result['added_count']}/-{catalog_result['removed_count']}"
+            print(f"  CATALOG: ok (total={catalog_result['total']}, updated={catalog_result.get('catalog_updated') or 'unknown'}, diff={tag})")
+        else:
+            print(f"  CATALOG: {catalog_result['status']} — {catalog_result.get('reason', '')}")
     for r in summary["web"]["blocked"]:
         print(f"  BLOCKED: {r['id']} ({r['url']}) — {r['reason']}. Existing manual preserved.")
     for r in summary["web"]["failed"]:
         print(f"  FAILED:  {r['id']} — {r['reason']}. Existing manual preserved.")
     for r in inbox_results:
         print(f"  INBOX:   {r['file']} -> {r['status']}")
-    return 0
+
+    inbox_failed = any(r.get("status") == "failed" for r in inbox_results)
+    web_all_failed = (
+        do_web
+        and len(web_results) > 0
+        and len(summary["web"]["updated"]) == 0
+        and len(summary["web"]["unchanged"]) == 0
+    )
+    return 1 if (inbox_failed or web_all_failed) else 0
 
 
 if __name__ == "__main__":

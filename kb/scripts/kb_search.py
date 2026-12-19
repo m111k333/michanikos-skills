@@ -7,13 +7,9 @@ import json
 import re
 import sqlite3
 import sys
+import unicodedata
 from pathlib import Path
 from typing import Any
-
-_SCRIPTS_DIR = str(Path(__file__).resolve().parent)
-if _SCRIPTS_DIR not in sys.path:
-    sys.path.insert(0, _SCRIPTS_DIR)
-from kb_refresh import fold_text
 
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8")
@@ -21,6 +17,13 @@ if hasattr(sys.stderr, "reconfigure"):
     sys.stderr.reconfigure(encoding="utf-8")
 
 DEFAULT_KB_DIR = Path.home() / "michanikos-kb"
+
+
+def fold_text(text: str) -> str:
+    """Lowercase, strip combining diacritics (Greek tonos), and normalize final sigma."""
+    decomposed = unicodedata.normalize("NFD", text.lower())
+    stripped = "".join(ch for ch in decomposed if unicodedata.category(ch) != "Mn")
+    return stripped.replace("ς", "σ")
 
 
 def tokenize_query(query: str) -> list[str]:
@@ -74,7 +77,7 @@ def run_search(
                 fts_expr = build_fts_expr(tokens, op=op, prefix=prefix)
                 clauses = ["articles MATCH ?"] + where
                 sql = (
-                    "SELECT law_id, title, fek, domain, article_num, heading, body, last_refreshed, source, "
+                    "SELECT law_id, title, fek, domain, article_num, heading, body, last_refreshed, source, status_notes, "
                     "snippet(articles, 6, '[', ']', '...', 32) AS snippet "
                     "FROM articles WHERE " + " AND ".join(clauses) + " ORDER BY bm25(articles) LIMIT ?"
                 )
@@ -85,7 +88,7 @@ def run_search(
         else:
             clause_sql = (" WHERE " + " AND ".join(where)) if where else ""
             sql = (
-                "SELECT law_id, title, fek, domain, article_num, heading, body, last_refreshed, source, "
+                "SELECT law_id, title, fek, domain, article_num, heading, body, last_refreshed, source, status_notes, "
                 "substr(body, 1, 240) AS snippet "
                 f"FROM articles{clause_sql} ORDER BY law_id, CAST(article_num AS INTEGER), article_num LIMIT ?"
             )
@@ -102,6 +105,7 @@ def run_search(
                 "heading": r["heading"],
                 "last_refreshed": r["last_refreshed"],
                 "source": r["source"],
+                "status_notes": r["status_notes"],
                 "match_mode": match_mode,
                 "snippet": r["snippet"],
             }
@@ -151,6 +155,8 @@ def main() -> int:
             f"source={r['source']} | match={r['match_mode']} | refreshed={r['last_refreshed']}"
         )
         print(f"   {r.get('body') if args.article else r['snippet']}")
+        if r.get("status_notes"):
+            print(f"   NOTE: {r['status_notes']}")
         print()
     return 0
 

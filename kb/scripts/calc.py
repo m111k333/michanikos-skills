@@ -79,7 +79,7 @@ def cmd_nok(args: argparse.Namespace) -> dict[str, Any]:
 
 
 def paravolo_amount(area: float, category: int) -> float:
-    if category == 1:
+    if category in (1, 3):
         return 250.0
     if area <= 100:
         return 250.0
@@ -226,7 +226,7 @@ def cmd_parking_amea(args: argparse.Namespace) -> dict[str, Any]:
         "other": {"residential": 150.0, "office": 80.0, "retail": 60.0, "assembly": 50.0},
     }
     divisor = ratios[args.region][args.use]
-    required_spaces = max(1, math.ceil(args.area / divisor))
+    required_spaces = 0 if args.area <= 0 else max(1, math.ceil(args.area / divisor))
     results: dict[str, Any] = {
         "area_per_space_sqm": divisor,
         "required_parking_spaces": required_spaces,
@@ -236,6 +236,10 @@ def cmd_parking_amea(args: argparse.Namespace) -> dict[str, Any]:
     ]
 
     if args.ramp_rise is not None and args.ramp_run is not None:
+        if args.ramp_run <= 0:
+            raise ValueError("ramp_run must be > 0")
+        if args.ramp_rise < 0:
+            raise ValueError("ramp_rise must be >= 0")
         slope_pct = round((args.ramp_rise / args.ramp_run) * 100.0, 2)
         results["ramp_slope_pct"] = slope_pct
         if slope_pct <= 5.0:

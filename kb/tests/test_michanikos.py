@@ -187,6 +187,29 @@ class TestCalc(unittest.TestCase):
         ])
         self.assertGreater(tee_legacy["results"]["tsmede_emp_3pct_eur"], 0.0)
 
+        cat3 = run_json([
+            sys.executable, str(CALC), "--json", "avthaireta",
+            "--area", "150", "--zone-price", "1000", "--category", "3",
+        ])
+        self.assertEqual(cat3["results"]["paravolo_eur"], 250.0)
+        self.assertEqual(cat3["results"]["total_payable_eur"], 250.0)
+
+        zero_park = run_json([
+            sys.executable, str(CALC), "--json", "parking-amea",
+            "--region", "attica", "--use", "residential", "--area", "0",
+        ])
+        self.assertEqual(zero_park["results"]["required_parking_spaces"], 0)
+
+        bad_ramp = subprocess.run(
+            [
+                sys.executable, str(CALC), "--json", "parking-amea",
+                "--region", "attica", "--use", "residential", "--area", "100",
+                "--ramp-rise", "0.5", "--ramp-run", "0",
+            ],
+            capture_output=True, text=True, encoding="utf-8",
+        )
+        self.assertNotEqual(bad_ramp.returncode, 0)
+
 
 class TestRefreshAndSearch(unittest.TestCase):
     def test_inbox_ingest_md_pdf_and_greek_fts5(self) -> None:
@@ -200,6 +223,10 @@ class TestRefreshAndSearch(unittest.TestCase):
             # Synthetic Markdown manual in inbox
             (inbox / "sample_law.md").write_text(
                 "Άρθρο 12 — Κάλυψη και Δόμηση\nΗ μέγιστη κάλυψη και η δόμηση ελέγχονται με Ν.4495/2017.\n",
+                encoding="utf-8",
+            )
+            (kb / "registry.yaml").write_text(
+                "laws:\n- id: inbox-sample-law\n  status_notes: TEST_STATUS_NOTE\n",
                 encoding="utf-8",
             )
             # Synthetic PDF in inbox created with PyMuPDF
@@ -224,6 +251,7 @@ class TestRefreshAndSearch(unittest.TestCase):
             self.assertGreaterEqual(len(hits), 1)
             self.assertEqual(hits[0]["law_id"], "inbox-sample-law")
             self.assertEqual(hits[0]["article_num"], "12")
+            self.assertEqual(hits[0]["status_notes"], "TEST_STATUS_NOTE")
 
             # Punctuation-safe query
             hits_p = run_json([sys.executable, str(SEARCH), "--kb-dir", str(kb), "--json", "--query", "Ν.4495/2017"])
@@ -265,6 +293,130 @@ class TestRefreshAndSearch(unittest.TestCase):
         self.assertTrue(kb_refresh.is_blocked_html(403, "<html>Forbidden</html>"))
         self.assertTrue(kb_refresh.is_blocked_html(200, "<html>Just a moment... cf-browser-verification</html>"))
         self.assertFalse(kb_refresh.is_blocked_html(200, "<html><body>Άρθρο 1 — Πεδίο</body></html>"))
+
+    def test_needs_ocr_detection(self) -> None:
+        if str(SCRIPTS) not in sys.path:
+            sys.path.insert(0, str(SCRIPTS))
+        import kb_refresh
+
+        self.assertTrue(kb_refresh.needs_ocr(""))
+        self.assertTrue(kb_refresh.needs_ocr("\x07\x08\x0f\x0c\x13" * 30))
+        self.assertTrue(kb_refresh.needs_ocr("ÅÖÇÌÅÑÉÓÔÇÓ" * 20))
+        self.assertFalse(
+            kb_refresh.needs_ocr(
+                "Άρθρο 1 — Σκοπός και πεδίο εφαρμογής του παρόντος νόμου για τη δόμηση και την ασφάλεια των κτιρίων." * 2
+            )
+        )
+        self.assertFalse(
+            kb_refresh.needs_ocr(
+                "Arthro 96 — Avthaireta. Test PDF content for N.4495/2017 fine rules and permit compliance checks." * 2
+            )
+        )
+
+    def test_live_manuals_greek_quality(self) -> None:
+        import re
+
+        if str(SCRIPTS) not in sys.path:
+            sys.path.insert(0, str(SCRIPTS))
+        import kb_refresh
+
+        manuals_dir = KB_DIR / "manuals"
+        bad: list[str] = []
+        for md_path in sorted(manuals_dir.glob("*.md")):
+            raw = md_path.read_text(encoding="utf-8")
+            _, body = kb_refresh.parse_frontmatter(raw)
+            non_ws = re.sub(r"\s+", "", body)
+            n = len(non_ws)
+            if n == 0:
+                bad.append(f"{md_path.name}: empty body")
+                continue
+            ctrl_ratio = len(re.findall(r"[\x00-\x08\x0b\x0c\x0e-\x1f]", non_ws)) / n
+            if ctrl_ratio > 0.01:
+                bad.append(f"{md_path.name}: control-char ratio {ctrl_ratio:.3f} > 0.01")
+            if n >= 1000:
+                greek_ratio = len(re.findall(r"[\u0370-\u03ff]", non_ws)) / n
+                if greek_ratio < 0.30:
+                    bad.append(f"{md_path.name}: Greek ratio {greek_ratio:.3f} < 0.30")
+        self.assertEqual(bad, [], "Corrupt or garbled manuals detected:\n" + "\n".join(bad))
+
+    def test_web_refresh_fallback_and_catalog_diff(self) -> None:
+        import httpx
+
+        if str(SCRIPTS) not in sys.path:
+            sys.path.insert(0, str(SCRIPTS))
+        import kb_refresh
+
+        valid_html = (
+            "<html><body><main>"
+            "<h1>Νόμος Δοκιμής</h1>"
+            "<p>Άρθρο 1 — Πεδίο εφαρμογής</p>"
+            + ("Κείμενο δοκιμής για την επαλήθευση της διαδικασίας ανανέωσης από δημόσια πηγή. " * 12)
+            + "</main></body></html>"
+        )
+        cat_html_v1 = (
+            "<html><body><p>Ενημέρωση καταλόγου: 10 Δεκεμβρίου 2026</p>"
+            "<div id='kodikas'><ul><li>Ν. 4067/2012</li><li>Ν. 4495/2017</li></ul></div>"
+            "</body></html>"
+        )
+        cat_html_v2 = (
+            "<html><body><p>Ενημέρωση καταλόγου: 19 Δεκεμβρίου 2026</p>"
+            "<div id='kodikas'><ul><li>Ν. 4067/2012</li><li>Ν. 5306/2026</li></ul></div>"
+            "</body></html>"
+        )
+
+        phase = {"mode": "first"}
+
+        def handler(request: httpx.Request) -> httpx.Response:
+            url = str(request.url)
+            if url == "https://blocked.example/law":
+                return httpx.Response(403, text="Forbidden")
+            if url == "https://good.example/law":
+                if phase["mode"] == "all_blocked":
+                    return httpx.Response(403, text="Forbidden")
+                return httpx.Response(200, text=valid_html)
+            if url == kb_refresh.CATALOG_URL:
+                return httpx.Response(200, text=cat_html_v1 if phase["mode"] == "first" else cat_html_v2)
+            return httpx.Response(404, text="Not found")
+
+        with tempfile.TemporaryDirectory() as tmp:
+            kb = Path(tmp) / "kb"
+            (kb / "manuals").mkdir(parents=True)
+            entry = {
+                "id": "test-law",
+                "title": "Test Law",
+                "domain": "core_urban",
+                "fek": "ΦΕΚ Α 1/2026",
+                "urls": ["https://blocked.example/law", "https://good.example/law"],
+            }
+            with httpx.Client(transport=httpx.MockTransport(handler)) as client:
+                r1 = kb_refresh.refresh_web_law(client, kb, entry)
+                self.assertEqual(r1["status"], "updated")
+                self.assertEqual(r1["url"], "https://good.example/law")
+                manual_path = kb / "manuals" / "test-law.md"
+                saved_text = manual_path.read_text(encoding="utf-8")
+
+                r2 = kb_refresh.refresh_web_law(client, kb, entry)
+                self.assertEqual(r2["status"], "unchanged")
+
+                phase["mode"] = "all_blocked"
+                r3 = kb_refresh.refresh_web_law(client, kb, entry)
+                self.assertEqual(r3["status"], "blocked")
+                self.assertEqual(manual_path.read_text(encoding="utf-8"), saved_text)
+
+                phase["mode"] = "first"
+                c1 = kb_refresh.check_michanikosgpt_catalog(kb, client)
+                self.assertEqual(c1["status"], "ok")
+                self.assertTrue(c1["initial_snapshot"])
+                self.assertEqual(c1["total"], 2)
+
+                phase["mode"] = "second"
+                c2 = kb_refresh.check_michanikosgpt_catalog(kb, client)
+                self.assertEqual(c2["status"], "ok")
+                self.assertEqual(c2["added_count"], 1)
+                self.assertEqual(c2["removed_count"], 1)
+                diff_text = (kb / "catalog_diff.md").read_text(encoding="utf-8")
+                self.assertIn("Ν. 5306/2026", diff_text)
+                self.assertIn("Ν. 4495/2017", diff_text)
 
 
 if __name__ == "__main__":

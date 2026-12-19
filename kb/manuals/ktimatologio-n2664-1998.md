@@ -5,8 +5,8 @@ domain: uses_cadastre_fees
 fek: ΦΕΚ Α 275/03.12.1998
 source: web
 source_url: https://www.e-nomothesia.gr/kat-ktimatologio/n-2664-1998.html
-last_refreshed: '2026-12-18'
-sha256: 5e7007f52e10d02e62461e24273a9dfd287b0eb658fbbff5a2fb40ef08d7f383
+last_refreshed: '2026-12-19'
+sha256: 111539e7590d1a80edcbec3190eed449b65318232d4e9dad26f3b8415eacde05
 ---
 
 0
@@ -685,7 +685,7 @@ https://www.e-nomothesia.gr
 Παρ 04 Δεκεμβρίου 1998 00:05
 
 Έχει διαβαστεί
-62951
+62952
 φορές
 
 Διαβάστε επίσης

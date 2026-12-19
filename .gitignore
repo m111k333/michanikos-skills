@@ -5,5 +5,12 @@ __pycache__/
 kb/index.sqlite
 kb/index.sqlite.tmp
 kb/refresh_log.json
+kb/catalog_snapshot.json
+kb/catalog_diff.md
+kb/repo_path.txt
+kb/inbox/*.pdf
+kb/inbox/*.docx
+kb/inbox/*.md
+!kb/inbox/README.md
 .DS_Store
 Thumbs.db

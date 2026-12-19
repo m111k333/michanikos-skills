@@ -4,14 +4,13 @@ laws:
   domain: core_urban
   fek: ΦΕΚ Α 79/09.04.2012
   urls:
-  - https://www.kodiko.gr/nomothesia/document/73818/nomos-4067-2012
   - https://www.e-nomothesia.gr/kat-oikodomese/n-4067-2012.html
   status_notes: ΣτΕ Ολ. 2024–2025 αποφάσεις (π.χ. 146-149/2025) έκριναν αντισυνταγματικές
     τις καθολικές προσαυξήσεις/κίνητρα ύψους & δόμησης των άρθρων 10, 15 παρ. 8, 19
     παρ. 2 & 25 (με εξαίρεση οικοδομικές άδειες που είχαν ξεκινήσει εργασίες). Ελέγχετε
-    πάντα τις μεταβατικές διατάξεις ΥΠΕΝ.
-  last_refreshed: '2026-12-18'
-  sha256: 017d5ef58162dd0a9bb8ed935590d090c15e4164a3cd3a9703d842fb477cdbdf
+    πάντα τις μεταβατικές διατάξεις ΥΠΕΝ. Το web manual είναι το αρχικό ΦΕΚ· διασταυρώστε την κωδικοποιημένη διατύπωση 2026 στον Ν. 5306/2026 (inbox-kodikas-xorotaxias-poleodomias-n5306-2026-fek-88a).
+  last_refreshed: '2026-12-19'
+  sha256: 8439b6e0d471cdafeda1dacd35b57f88169757aa53ac903e0a2137878ab99f89
 - id: ktiriodomikos-2023
   title: Κτιριοδομικός Κανονισμός — ΥΑ 3046/304/1989 & Κωδικοποίηση 2023
   domain: core_urban
@@ -27,23 +26,21 @@ laws:
   fek: ΦΕΚ Α 167/03.11.2017
   urls:
   - https://www.elinyae.gr/ethniki-nomothesia/n-44952017-fek-167a-3112017
-  - https://www.kodiko.gr/nomothesia/document/305025/nomos-4495-2017
   - https://www.e-nomothesia.gr/kat-oikodomese/nomos-4495-2017-phek-167a-3-11-2017.html
   status_notes: Περιλαμβάνει e-Άδειες (Άρθρα 28–47), ΕΕΔΜΚ (Άρθρο 29), Εργασίες χωρίς
     άδεια (Άρθρο 30), ΗΤΚ (Άρθρα 52–62) και Αυθαίρετα (Άρθρα 81–125, Παράρτημα Α).
-    Τροποποιήσεις με Ν.4759/2020, Ν.4819/2021, Ν.5106/2024.
-  last_refreshed: '2026-12-18'
+    Τροποποιήσεις με Ν.4759/2020, Ν.4819/2021, Ν.5106/2024. Το web manual είναι το αρχικό ΦΕΚ· διασταυρώστε την κωδικοποιημένη διατύπωση 2026 στον Ν. 5306/2026 (inbox-kodikas-xorotaxias-poleodomias-n5306-2026-fek-88a).
+  last_refreshed: '2026-12-19'
   sha256: 4dd131e54d41230d48cc26a834f07394821f7823b0b30dad0a742df3c33f1586
 - id: pyroprostasia-pd41-2018
   title: Κανονισμός Πυροπροστασίας Κτιρίων — Π.Δ. 41/2018
   domain: safety_accessibility_energy
   fek: ΦΕΚ Α 80/07.05.2018
   urls:
-  - https://www.kodiko.gr/nomothesia/document/375833/p.d.-41-2018
   - https://www.elinyae.gr/ethniki-nomothesia/pd-412018-fek-80a-752018
   status_notes: Εφαρμόζεται σε νέα κτίρια με άδεια μετά την 08.08.2018 και σε υφιστάμενα
     με αλλαγή χρήσης/προσθήκη κατά τις διατάξεις του Άρθρου 2.
-  last_refreshed: '2026-12-18'
+  last_refreshed: '2026-12-19'
   sha256: 1469d2d3d5f01833eee53ae60c40354bad4a4f1cf5fefda7e1a42c3258d6aaee
 - id: amea-accessibility
   title: Προσβασιμότητα ΑμεΑ — ΝΟΚ Άρθρο 26 & Οδηγίες «Σχεδιάζοντας για Όλους»
@@ -61,11 +58,10 @@ laws:
   fek: ΦΕΚ Α 42/19.02.2013 & ΦΕΚ Β 2367/12.07.2017
   urls:
   - https://www.elinyae.gr/ethniki-nomothesia/n-41222013-fek-42a-1922013
-  - https://www.kodiko.gr/nomothesia/document/39007
   - https://www.e-nomothesia.gr/kat-energeia/upourgike-apophase-depea-oik-178581-2017.html
   status_notes: Συνδυάζεται με ΤΟΤΕΕ 20701-1/2/3/4 (έκδοση 2017) και πρότυπα nZEB
     (σχεδόν μηδενικής κατανάλωσης ενέργειας).
-  last_refreshed: '2026-12-18'
+  last_refreshed: '2026-12-19'
   sha256: 2c4945fe38f200ca4868ae39933beaa2b33ad30d9e3a1ae1dc3e6146e4f484bc
 - id: ektos-shediou
   title: Εκτός Σχεδίου Δόμηση — Π.Δ. 24/31.05.1985 & Ν. 4759/2020
@@ -93,35 +89,32 @@ laws:
   domain: land_heritage
   fek: ΦΕΚ Α 220/19.11.2021
   urls:
-  - https://www.kodiko.gr/nomothesia/document/747625/nomos-4858-2021
   - https://www.e-nomothesia.gr/kat-politismos/nomos-4858-2021-phek-220a-19-11-2021.html
   status_notes: Κώδικας νομοθεσίας για την προστασία των αρχαιοτήτων και εν γένει
     της πολιτιστικής κληρονομιάς (αντικατέστησε τον Ν.3028/2002). Συνδυάζεται με ΝΟΚ
     Άρθρο 6 & Π.Δ. χαρακτηρισμού παραδοσιακών οικισμών.
-  last_refreshed: '2026-12-18'
-  sha256: 727d62f1a86f8068fb3fbe7759f0ae7fac73a003dd1db6f3e36ae75715690ac4
+  last_refreshed: '2026-12-19'
+  sha256: 79bb7d34db2cdd34b3f6477e7915df4fe9193e663632a64ed7161c8c5b333625
 - id: xriseis-gis-pd59-2018
   title: Κατηγορίες και Περιεχόμενο Χρήσεων Γης — Π.Δ. 59/2018
   domain: uses_cadastre_fees
   fek: ΦΕΚ Α 114/29.06.2018
   urls:
-  - https://www.kodiko.gr/nomothesia/document/390066/p.d.-59-2018
   - https://www.e-nomothesia.gr/kat-oikodomese/proedriko-diatagma-59-2018-phek-114a-29-6-2018.html
   status_notes: Καθορίζει τις γενικές και ειδικές κατηγορίες χρήσεων γης (Αμιγής/Γενική
     Κατοικία, Πολεοδομικό Κέντρο, Τουρισμός-Αναψυχή, Παραγωγικές Δραστηριότητες κ.ά.).
-  last_refreshed: '2026-12-18'
-  sha256: eab4d3a91cf8dd5728a9b3b45689a8f1992a816cc2b8ad64fd1e81ec6471a7ab
+  last_refreshed: '2026-12-19'
+  sha256: 41f0511c0c4d52a57506612799b805526c55460eec808e0b12e55fea8f474c6c
 - id: ktimatologio-n2664-1998
   title: Εθνικό Κτηματολόγιο (ΚΑΕΚ, Διόρθωση Ορίων) — Ν. 2664/1998
   domain: uses_cadastre_fees
   fek: ΦΕΚ Α 275/03.12.1998
   urls:
-  - https://www.kodiko.gr/nomothesia/document/158711/nomos-2664-1998
   - https://www.e-nomothesia.gr/kat-ktimatologio/n-2664-1998.html
   status_notes: 'Βασικός νόμος λειτουργούντος Κτηματολογίου: ΚΑΕΚ (12ψήφιος κωδικός),
     γεωμετρικές μεταβολές (Άρθρο 6/13α), προθεσμίες οριστικοποίησης αρχικών εγγραφών.'
-  last_refreshed: '2026-12-18'
-  sha256: 5e7007f52e10d02e62461e24273a9dfd287b0eb658fbbff5a2fb40ef08d7f383
+  last_refreshed: '2026-12-19'
+  sha256: 111539e7590d1a80edcbec3190eed449b65318232d4e9dad26f3b8415eacde05
 - id: amoives-tee-ika
   title: Αμοιβές Μηχανικών (Π.Δ. 696/1974, Ν. 3919/2011), Εισφορές ΤΕΕ & e-ΕΦΚΑ/ΙΚΑ
     Πίνακες 1–3
@@ -142,7 +135,7 @@ laws:
   status_notes: Εργασίες για τις οποίες απαιτείται Έγκριση Εργασιών Δόμησης Μικρής
     Κλίμακας (ΕΕΔΜΚ) και απαιτούμενα δικαιολογητικά.
   last_refreshed: '2026-12-19'
-  sha256: 5f1189a58d90a1bd91b93181ac7978036228061390dfd73a32c56650edfdbe71
+  sha256: 4891a91862aa153310e6e4f655a1bc623e4175714ae477ef49f82821664e1c8e
 - id: htk-334b-2021
   title: ΥΑ ΥΠΕΝ/ΔΕΣΕΔΠ/7577/105/2021 — Ηλεκτρονική Ταυτότητα Κτιρίου (ΗΤΚ)
   domain: uses_cadastre_fees
@@ -152,7 +145,7 @@ laws:
   status_notes: Διαδικασία συμπλήρωσης ΗΤΚ για Πιστοποιητικά Πληρότητας και Ελέγχου
     Κατασκευής.
   last_refreshed: '2026-12-19'
-  sha256: 013339fc5affb175974958dcc34ad9a27fd629f1c2560781abdc32c41ab88b17
+  sha256: 7fb3cfc1d84a4f11a6496c4867b4c749bbc52112e67ba3d6c69451cfc09f7c89
 - id: rights-pd99-2018
   title: Π.Δ. 99/2018 — Επαγγελματικά Δικαιώματα Διπλωματούχων Μηχανικών
   domain: uses_cadastre_fees
@@ -162,7 +155,7 @@ laws:
   status_notes: Ρύθμιση του επαγγέλματος του μηχανικού και επαγγελματικά δικαιώματα
     ανά ειδικότητα.
   last_refreshed: '2026-12-19'
-  sha256: 0a24e9b62eedae8c1afab6248cbd7c9d404ee140393d920af57c4129a9d468aa
+  sha256: bcb461145949182a4a7df5af7b6a2cf8e1917359ff29376e479758fef28f1fc4
 - id: roads-pd209-1998
   title: Π.Δ. 209/1998 — Ασφάλεια Υπεραστικής Συγκοινωνίας (Αποστάσεις Κτιρίων από
     Οδούς)
@@ -173,4 +166,310 @@ laws:
   status_notes: Αποστάσεις κτιρίων και εγκαταστάσεων από εθνικό, επαρχιακό και δημοτικό
     οδικό δίκτυο.
   last_refreshed: '2026-12-19'
-  sha256: ba7391d538beaf5567066cb5f1671c84e1743d1c348f758368f073b6c8a16431
+  sha256: c414f1524a41598ad1416c6a01d758b6ca7019c11d3a6f85f59737db8822e928
+- id: n4819-2021
+  title: Ν. 4819/2021 — Ειδικές πολεοδομικές ρυθμίσεις (άρθρο 121)
+  domain: core_urban
+  fek: ΦΕΚ Α 129/2021
+  urls:
+  - https://www.elinyae.gr/ethniki-nomothesia/n-48192021-fek-129a-2372021
+  status_notes: Auto-discovered from elinyae.gr (MichanikosGPT catalog parity).
+  last_refreshed: '2026-12-19'
+  sha256: b249e9e6274798ed9e4ed19fe2aa30146c1f4c77b7647409bd835022213e7cde
+- id: n2052-1992
+  title: Ν. 2052/1992 — Πολεοδομικές ρυθμίσεις (Κεφ. Β)
+  domain: core_urban
+  fek: ΦΕΚ Α 94/1992
+  urls:
+  - https://www.elinyae.gr/ethniki-nomothesia/n-20521992-fek-94a-561992
+  status_notes: Auto-discovered from elinyae.gr (MichanikosGPT catalog parity).
+  last_refreshed: '2026-12-19'
+  sha256: cdf8fc7a8f24e35e6ed189b0b59a9bdb7c2d92cc8d97039f19beca6984e94c73
+- id: n2742-1999
+  title: Ν. 2742/1999 — Χωροταξικός σχεδιασμός και αειφόρος ανάπτυξη
+  domain: core_urban
+  fek: ΦΕΚ Α 207/1999
+  urls:
+  - https://www.elinyae.gr/ethniki-nomothesia/n-27421999-fek-207a-7101999
+  status_notes: Auto-discovered from elinyae.gr (MichanikosGPT catalog parity).
+  last_refreshed: '2026-12-19'
+  sha256: 52e4adb8bfb53025a1dfb40e9ec8549d6511b48174eda980ee5d1fc8c4001103
+- id: n4258-2014
+  title: Ν. 4258/2014 — Οριοθέτηση υδατορεμάτων
+  domain: core_urban
+  fek: ΦΕΚ Α 94/2014
+  urls:
+  - https://www.elinyae.gr/ethniki-nomothesia/n-42582014-fek-94a-1442014
+  status_notes: Auto-discovered from elinyae.gr (MichanikosGPT catalog parity).
+  last_refreshed: '2026-12-19'
+  sha256: 089f9968cb6f95f8d5696e61fce92f92e5a3c81edb19d10a4b3c68a483913aea
+- id: n3212-2003
+  title: Ν. 3212/2003 — Άδεια δόμησης και πολεοδομικές διατάξεις
+  domain: core_urban
+  fek: ΦΕΚ Α 308/2003
+  urls:
+  - https://www.elinyae.gr/ethniki-nomothesia/n-32122003-fek-308a-31122003
+  status_notes: Auto-discovered from elinyae.gr (MichanikosGPT catalog parity).
+  last_refreshed: '2026-12-19'
+  sha256: 5e5e1f152cae32403516a1d05d7eb29a9b4d64e79a706c8db3b6750d28c4676d
+- id: n4030-2011
+  title: Ν. 4030/2011 — Έκδοση αδειών δόμησης και έλεγχος κατασκευών
+  domain: core_urban
+  fek: ΦΕΚ Α 249/2011
+  urls:
+  - https://www.elinyae.gr/ethniki-nomothesia/n-40302011-fek-249a-25112011
+  status_notes: Auto-discovered from elinyae.gr (MichanikosGPT catalog parity).
+  last_refreshed: '2026-12-19'
+  sha256: e8460944529101b12a3dda9002421a83ed7462bf0105ed56c3d96d1eb65903ab
+- id: n5261-2025
+  title: Ν. 5261/2025 — Παρατάσεις πολεοδομικών προθεσμιών (άρθρο 75)
+  domain: core_urban
+  fek: ΦΕΚ Α 231/2025
+  urls:
+  - https://www.elinyae.gr/ethniki-nomothesia/n-52612025-fek-231a-12122025
+  status_notes: Auto-discovered from elinyae.gr (MichanikosGPT catalog parity).
+  last_refreshed: '2026-12-19'
+  sha256: e9b892aeeeeb26fe000f5b241a30c37e5ac575f98c8a92c07e260b2ea4b5501c
+- id: n4178-2013
+  title: Ν. 4178/2013 — Αντιμετώπιση αυθαίρετης δόμησης
+  domain: core_urban
+  fek: ΦΕΚ Α 174/2013
+  urls:
+  - https://www.elinyae.gr/ethniki-nomothesia/n-41782013-fek-174a-882013
+  status_notes: Auto-discovered from elinyae.gr (MichanikosGPT catalog parity).
+  last_refreshed: '2026-12-19'
+  sha256: 95a469403caa266832faad2bbeecf80f819d718fb25e1f44bed73070bf06dc16
+- id: n3843-2010
+  title: Ν. 3843/2010 — Ημιυπαίθριοι χώροι & ειδικό πρόστιμο
+  domain: core_urban
+  fek: ΦΕΚ Α 62/2010
+  urls:
+  - https://www.elinyae.gr/ethniki-nomothesia/n-38432010-fek-62a-2842010
+  status_notes: Auto-discovered from elinyae.gr (MichanikosGPT catalog parity).
+  last_refreshed: '2026-12-19'
+  sha256: af1e5bd1113f95e3f7c94f7e19f375fb873f55863a67dbe7746d43340e289331
+- id: pyroprostasia-diataxi-3-2015
+  title: Πυροσβεστική Διάταξη 3/2015 — Χώροι συνάθροισης κοινού
+  domain: safety_accessibility_energy
+  fek: ΦΕΚ Β 529/2015
+  urls:
+  - https://www.elinyae.gr/ethniki-nomothesia/ya-14980-f7005-pyrdiat-32015-fek-529b-342015
+  status_notes: Auto-discovered from elinyae.gr (MichanikosGPT catalog parity).
+  last_refreshed: '2026-12-19'
+  sha256: 53b88de1c300dacd2bb9526cbb5a9d78c869a21824fdce6ff9ce0730e023b754
+- id: kya-1157-2026
+  title: ΚΥΑ ΥΠ 1157/2026 — Προληπτική πυροπροστασία & καθαρισμός οικοπέδων
+  domain: safety_accessibility_energy
+  fek: ΦΕΚ Β 2323/2026
+  urls:
+  - https://www.elinyae.gr/ethniki-nomothesia/ya-yp-11572026-fek-2323b-2442026
+  status_notes: Auto-discovered from elinyae.gr (MichanikosGPT catalog parity).
+  last_refreshed: '2026-12-19'
+  sha256: 4484b1b1fddeb4bfb69572689f1badfae3367b488ef5d6ab3aa1130987e660b8
+- id: n4409-2016
+  title: Ν. 4409/2016 — Ενεργειακοί Επιθεωρητές
+  domain: safety_accessibility_energy
+  fek: ΦΕΚ Α 136/2016
+  urls:
+  - https://www.elinyae.gr/ethniki-nomothesia/n-44092016-fek-136a-2872016
+  status_notes: Auto-discovered from elinyae.gr (MichanikosGPT catalog parity).
+  last_refreshed: '2026-12-19'
+  sha256: 338f6a099b8a8b709c3c4b4543a7e4cac2c00c569361ce6abd6609f8b0ee644c
+- id: ya-17806-2025
+  title: ΥΑ ΥΠΕΝ/ΣΕΝΕ/17806/1085/2025 — Μητρώο Ενεργειακών Επιθεωρητών
+  domain: safety_accessibility_energy
+  fek: ΦΕΚ Β 1228/2025
+  urls:
+  - https://www.elinyae.gr/ethniki-nomothesia/ya-ypensene1780610852025-fek-1228b-1232025
+  status_notes: Auto-discovered from elinyae.gr (MichanikosGPT catalog parity).
+  last_refreshed: '2026-12-19'
+  sha256: 36b28f368d0b443ef425b599ead9b68d67bd418d58dbe82871c58ffc2a1a88b7
+- id: parking-pd455-1976
+  title: Π.Δ. 455/1976 — Σταθμοί αυτοκινήτων, πλυντήρια & αντλίες
+  domain: core_urban
+  fek: ΦΕΚ Α 169/1976
+  urls:
+  - https://www.elinyae.gr/ethniki-nomothesia/pd-4551976-fek-169a-571976
+  status_notes: Auto-discovered from elinyae.gr (MichanikosGPT catalog parity).
+  last_refreshed: '2026-12-19'
+  sha256: 2240cabc3fd773daafd38abd18415e72c082dd3b798a62f78d7a835229c7ecfb
+- id: parking-pd118-2006
+  title: Π.Δ. 118/2006 — Πρατήρια υγρών καυσίμων
+  domain: core_urban
+  fek: ΦΕΚ Α 119/2006
+  urls:
+  - https://www.elinyae.gr/ethniki-nomothesia/pd-1182006-fek-119a-1662006
+  status_notes: Auto-discovered from elinyae.gr (MichanikosGPT catalog parity).
+  last_refreshed: '2026-12-19'
+  sha256: f37540edce2de043befcbe4f50cfe59563b110fe4cac46a4b24227c67e5b7f1b
+- id: say-fay-pd305-1996
+  title: Π.Δ. 305/1996 — Ασφάλεια & υγεία στα εργοτάξια (ΣΑΥ–ΦΑΥ)
+  domain: uses_cadastre_fees
+  fek: ΦΕΚ Α 212/1996
+  urls:
+  - https://www.elinyae.gr/ethniki-nomothesia/pd-3051996-fek-212a-2981996
+  status_notes: Auto-discovered from elinyae.gr (MichanikosGPT catalog parity).
+  last_refreshed: '2026-12-19'
+  sha256: e43c4bf031ae319654955ff520bf883c9b8a7545581a519dae1485f0ba441947
+- id: n4412-2016
+  title: Ν. 4412/2016 — Δημόσιες συμβάσεις έργων, προμηθειών & υπηρεσιών
+  domain: uses_cadastre_fees
+  fek: ΦΕΚ Α 147/2016
+  urls:
+  - https://www.elinyae.gr/ethniki-nomothesia/n-44122016-fek-147a-882016
+  status_notes: Auto-discovered from elinyae.gr (MichanikosGPT catalog parity).
+  last_refreshed: '2026-12-19'
+  sha256: 5c6f74e72d2269b1d6a69dbe9c3a9cde6819c49665151ea68ea1f4959fe8a71d
+- id: aekk-kya-36259-2010
+  title: ΚΥΑ 36259/1757/Ε103/2010 — Διαχείριση ΑΕΚΚ (ΣΔΑ)
+  domain: uses_cadastre_fees
+  fek: ΦΕΚ Β 1312/2010
+  urls:
+  - https://www.elinyae.gr/ethniki-nomothesia/ya-362591757e1032010-fek-1312b-2482010
+  status_notes: Auto-discovered from elinyae.gr (MichanikosGPT catalog parity).
+  last_refreshed: '2026-12-19'
+  sha256: 93337341862bd6023f0f210743d0c7bdc29e345c606e349716165ec876538194
+- id: perivallon-n4014-2011
+  title: Ν. 4014/2011 — Περιβαλλοντική αδειοδότηση έργων
+  domain: land_heritage
+  fek: ΦΕΚ Α 209/2011
+  urls:
+  - https://www.elinyae.gr/ethniki-nomothesia/n-40142011-fek-209a-2192011-0
+  status_notes: Auto-discovered from elinyae.gr (MichanikosGPT catalog parity).
+  last_refreshed: '2026-12-19'
+  sha256: ac5d1736ab673fc19834f1a1130cf1304beec947457323aa6ce91be293ba730e
+- id: n4770-2021
+  title: Ν. 4770/2021 — Λιμενικές εγκαταστάσεις & αιγιαλός
+  domain: land_heritage
+  fek: ΦΕΚ Α 15/2021
+  urls:
+  - https://www.elinyae.gr/ethniki-nomothesia/n-47702021-fek-15a-2912021
+  status_notes: Auto-discovered from elinyae.gr (MichanikosGPT catalog parity).
+  last_refreshed: '2026-12-19'
+  sha256: f2188b3d032f2da9ea7ff7c1e93bd03d978333c0f71bf3faedc05b79adf2c96d
+- id: n4276-2014
+  title: Ν. 4276/2014 — Τουριστικές επιχειρήσεις και υποδομές
+  domain: uses_cadastre_fees
+  fek: ΦΕΚ Α 155/2014
+  urls:
+  - https://www.elinyae.gr/ethniki-nomothesia/n-42762014-fek-155a-3072014
+  status_notes: Auto-discovered from elinyae.gr (MichanikosGPT catalog parity).
+  last_refreshed: '2026-12-19'
+  sha256: 213417dd4de459e279ad42f750bfdafc86b8a3fcec7c3fb177b679c355c8ca83
+- id: n4875-2021
+  title: Ν. 4875/2021 — Πρότυποι τουριστικοί προορισμοί
+  domain: uses_cadastre_fees
+  fek: ΦΕΚ Α 250/2021
+  urls:
+  - https://www.elinyae.gr/ethniki-nomothesia/n-48752021-fek-250a-23122021
+  status_notes: Auto-discovered from elinyae.gr (MichanikosGPT catalog parity).
+  last_refreshed: '2026-12-19'
+  sha256: 67282f14fcd2549d473179fa2dd96e5708859731cdbca220d5fc81f4ffe6233a
+- id: n4982-2022
+  title: Ν. 4982/2022 — Επιχειρηματικά Πάρκα
+  domain: uses_cadastre_fees
+  fek: ΦΕΚ Α 195/2022
+  urls:
+  - https://www.elinyae.gr/ethniki-nomothesia/n-49822022-fek-195a-15102022
+  status_notes: Auto-discovered from elinyae.gr (MichanikosGPT catalog parity).
+  last_refreshed: '2026-12-19'
+  sha256: 928fe581668934bed1174a3b7f2702b1f3a469598d3e22cec7dfd5fffaed82af
+- id: n3982-2011
+  title: Ν. 3982/2011 — Αδειοδότηση τεχνικών/μεταποιητικών δραστηριοτήτων
+  domain: uses_cadastre_fees
+  fek: ΦΕΚ Α 143/2011
+  urls:
+  - https://www.elinyae.gr/ethniki-nomothesia/n-39822011-fek-143a-1762011
+  status_notes: Auto-discovered from elinyae.gr (MichanikosGPT catalog parity).
+  last_refreshed: '2026-12-19'
+  sha256: 977f99121589bd5ec077b81afe59a97567dd0ac57b4a1bbcea73bd56cefaac4c
+- id: n4442-2016
+  title: Ν. 4442/2016 — Γνωστοποίηση λειτουργίας οικονομικών δραστηριοτήτων
+  domain: uses_cadastre_fees
+  fek: ΦΕΚ Α 230/2016
+  urls:
+  - https://www.elinyae.gr/ethniki-nomothesia/n-44422016-fek-230a-7122016
+  status_notes: Auto-discovered from elinyae.gr (MichanikosGPT catalog parity).
+  last_refreshed: '2026-12-19'
+  sha256: 581535167cc65741706446920a16147c6cf144ef48668ed21d23445696d09fc8
+- id: pd78-1988
+  title: Π.Δ. 78/1988 — Συνεργεία αυτοκινήτων
+  domain: uses_cadastre_fees
+  fek: ΦΕΚ Α 34/1988
+  urls:
+  - https://www.elinyae.gr/ethniki-nomothesia/pd-781988-fek-34a-2521988
+  status_notes: Auto-discovered from elinyae.gr (MichanikosGPT catalog parity).
+  last_refreshed: '2026-12-19'
+  sha256: 6c454b2f02e9c7382911c571db2f0a0043f4500b9f5b8fb960335b21bf53c408
+- id: kye-kya-16228-2017
+  title: ΚΥΑ 16228/2017 — Γνωστοποίηση λειτουργίας ΚΥΕ, θεάτρων, κινηματογράφων
+  domain: uses_cadastre_fees
+  fek: ΦΕΚ Β 1723/2017
+  urls:
+  - https://www.elinyae.gr/ethniki-nomothesia/ya-oik-162282017-fek-1723b-1852017
+  status_notes: Auto-discovered from elinyae.gr (MichanikosGPT catalog parity).
+  last_refreshed: '2026-12-19'
+  sha256: 135b2280bce5b4b27d83ad8e5893bbc7851cd5633a5715deaf15a92d088e6ffb
+- id: kye-kya-31600-2013
+  title: ΚΥΑ ΔΙΑΔΠ/Φ.Α.2.1/31600/2013 — Άδεια ίδρυσης & λειτουργίας ΚΥΕ
+  domain: uses_cadastre_fees
+  fek: ΦΕΚ Β 3106/2013
+  urls:
+  - https://www.elinyae.gr/ethniki-nomothesia/ya-diadpfa21316002013-fek-3106b-9122013
+  status_notes: Auto-discovered from elinyae.gr (MichanikosGPT catalog parity).
+  last_refreshed: '2026-12-19'
+  sha256: 8cfe36409ac19f54114f0c0ad69f06f81678b7639881f798848e73640c7467d2
+- id: kye-ya-47829-2017
+  title: ΥΑ Υ1γ/Γ.Π/οικ.47829/2017 — Υγειονομικοί όροι επιχειρήσεων τροφίμων & ποτών
+  domain: uses_cadastre_fees
+  fek: ΦΕΚ Β 2161/2017
+  urls:
+  - https://www.elinyae.gr/ethniki-nomothesia/ya-y1ggpoik478292017-fek-2161b-2362017
+  status_notes: Auto-discovered from elinyae.gr (MichanikosGPT catalog parity).
+  last_refreshed: '2026-12-19'
+  sha256: a1f8ba101e1077bcfce8b999215f6a5af02d0b0916beb35768e3846a71fa212e
+- id: kye-ya-9516-2009
+  title: ΥΑ Υ1γ/Γ.Π/9516/2009 — Καταστήματα περιποίησης χεριών/ποδιών
+  domain: uses_cadastre_fees
+  fek: ΦΕΚ Β 139/2009
+  urls:
+  - https://www.elinyae.gr/ethniki-nomothesia/ya-y1ggp95162009-fek-139b-2912009
+  status_notes: Auto-discovered from elinyae.gr (MichanikosGPT catalog parity).
+  last_refreshed: '2026-12-19'
+  sha256: ed70eae2ab6654371e1c2887e02ebaa972259239f305161b1af2b039799fb036
+- id: kye-kya-13387-2022
+  title: ΚΥΑ 13387/2022 — ΚΥΕ εντός τουριστικών καταλυμάτων
+  domain: uses_cadastre_fees
+  fek: ΦΕΚ Β 3737/2022
+  urls:
+  - https://www.elinyae.gr/ethniki-nomothesia/ya-133872022-fek-3737b-1572022
+  status_notes: Auto-discovered from elinyae.gr (MichanikosGPT catalog parity).
+  last_refreshed: '2026-12-19'
+  sha256: a98705e8adad60dbe1a00dca29b96d4d0c1f41bd6608bfce3cff16151eb97c6f
+- id: kye-ya-54327-2025
+  title: ΥΑ Δ1γ/ΓΠ/54327/2025 — Εργαστήρια δερματοστιξίας/piercing
+  domain: uses_cadastre_fees
+  fek: ΦΕΚ Β 6633/2025
+  urls:
+  - https://www.elinyae.gr/ethniki-nomothesia/ya-d1ggpoik543272025-fek-6633b-10122025
+  status_notes: Auto-discovered from elinyae.gr (MichanikosGPT catalog parity).
+  last_refreshed: '2026-12-19'
+  sha256: b3ba53ca2b6bcfa1b7e61f2f8a9f8fc0f2a7a37bcc23a954da62c91c6f8627fa
+- id: kye-kya-43650-2019
+  title: ΚΥΑ 43650/2019 — Άδειες παιδότοπων
+  domain: uses_cadastre_fees
+  fek: ΦΕΚ Β 2213/2019
+  urls:
+  - https://www.elinyae.gr/ethniki-nomothesia/ya-436502019-fek-2213b-862019
+  status_notes: Auto-discovered from elinyae.gr (MichanikosGPT catalog parity).
+  last_refreshed: '2026-12-19'
+  sha256: a8330c6e9e98c0defa059475ee4491ae61ceee1aef47760d65fd53d70876147c
+- id: kye-kya-7888-2017
+  title: ΚΥΑ 7888/2017 — Λειτουργία και χρήση κολυμβητικών δεξαμενών
+  domain: uses_cadastre_fees
+  fek: ΦΕΚ Β 1654/2017
+  urls:
+  - https://www.elinyae.gr/ethniki-nomothesia/ya-78882017-fek-1654b-1552017
+  status_notes: Auto-discovered from elinyae.gr (MichanikosGPT catalog parity).
+  last_refreshed: '2026-12-19'
+  sha256: 45d0dad4601e85817913378b91506f30540a3cbfe7664e75b0879be68ed60638
