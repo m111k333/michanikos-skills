@@ -10,7 +10,8 @@ Drafts structured Greek engineering documents grounded in `$HOME\michanikos-kb\`
 ## Procedure
 1. Query the relevant articles first via:
    ```powershell
-   python $HOME\michanikos-kb\scripts\kb_search.py --query "<topic>" --json
+   $py = if (Test-Path "$HOME\michanikos-kb\python_path.txt") { (Get-Content "$HOME\michanikos-kb\python_path.txt" -Raw).Trim() } else { "python" }
+   & $py $HOME\michanikos-kb\scripts\kb_search.py --query "<topic>" --json
    ```
 2. Include a clear header block in the drafted document:
    - Τίτλος Έργου / Ιδιοκτήτης / Θέση Ακινήτου / ΚΑΕΚ (leave `[Συμπληρώστε]` placeholders for unknown facts — never invent them).
@@ -26,4 +27,5 @@ Drafts structured Greek engineering documents grounded in `$HOME\michanikos-kb\`
    - `yd-deddie.md` — Υπεύθυνη Δήλωση κατάστασης & ημερομηνιών έναρξης για ΔΕΔΔΗΕ
    - `htk-checklist.md` — Checklist φακέλου Ηλεκτρονικής Ταυτότητας Κτιρίου (ΗΤΚ)
    - `pea-kenak-checklist.md` — Checklist επιθεώρησης & συλλογής στοιχείων ΠΕΑ (ΚΕΝΑΚ)
-6. Remind the user that drafted documents require review and signature by the licensed TEE engineer before upload to `e-Άδειες` or `HTK`.
+6. Match output depth to the request — do not pad short checklists or memos. When the user asks for an **e-Άδειες XML form** or **interactive intake form**, read and follow Antigravity's `generative_ui` skill to render a stepped HTML form (`Βασικά Στοιχεία` → `Δόμηση/Χρήσεις/Στάθμευση` → `Στοιχεία κυρίου του έργου`) with editable fields and Download/Copy export.
+7. End drafted documents with a concise reminder that they require review and signature by the licensed TEE engineer before upload to `e-Άδειες` or `HTK`.

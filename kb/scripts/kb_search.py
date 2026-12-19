@@ -19,6 +19,14 @@ if hasattr(sys.stderr, "reconfigure"):
 DEFAULT_KB_DIR = Path.home() / "michanikos-kb"
 
 
+_LATIN_TO_GREEK_ARTICLE = str.maketrans("ABEZHIKMNOPTX", "ΑΒΕΖΗΙΚΜΝΟΠΤΧ")
+
+
+def normalize_article_num(num: str) -> str:
+    """Normalize article numbers (trim, uppercase, map Latin lookalikes to Greek)."""
+    return num.strip().upper().translate(_LATIN_TO_GREEK_ARTICLE)
+
+
 def fold_text(text: str) -> str:
     """Lowercase, strip combining diacritics (Greek tonos), and normalize final sigma."""
     decomposed = unicodedata.normalize("NFD", text.lower())
@@ -30,9 +38,56 @@ def tokenize_query(query: str) -> list[str]:
     return [tok for tok in re.findall(r"[\w]+", fold_text(query), re.UNICODE) if tok]
 
 
+def _stem(token: str) -> str:
+    return token[:-2] if len(token) >= 6 else token
+
+
 def build_fts_expr(tokens: list[str], op: str = "AND", prefix: bool = False) -> str:
-    parts = [f'"{t}"*' if (prefix and len(t) >= 4) else f'"{t}"' for t in tokens]
+    parts = [
+        f'"{_stem(t)}"*' if (prefix and len(t) >= 4) else f'"{t}"'
+        for t in tokens
+    ]
     return f" {op} ".join(parts)
+
+
+def extract_relevant_excerpt(body: str, tokens: list[str], max_chars: int) -> str:
+    """Return a window of paragraphs centered on the strongest query match."""
+    if len(body) <= max_chars or not tokens:
+        return body[:max_chars] + ("…" if len(body) > max_chars else "")
+    paras = [p for p in body.split("\n\n") if p.strip()]
+    if len(paras) <= 1:
+        paras = [p for p in body.split("\n") if p.strip()]
+    if len(paras) <= 1:
+        return body[:max_chars] + "…"
+    stems = list(dict.fromkeys(_stem(t) for t in tokens))
+    scores = [
+        sum(1 for s in stems if s in fold_text(p))
+        for p in paras
+    ]
+    best = max(range(len(paras)), key=lambda i: scores[i])
+    if scores[best] == 0:
+        return body[:max_chars] + "…"
+    lo = hi = best
+    length = len(paras[best])
+    while True:
+        expanded = False
+        if lo > 0 and length + len(paras[lo - 1]) + 2 <= max_chars:
+            lo -= 1
+            length += len(paras[lo]) + 2
+            expanded = True
+        if hi < len(paras) - 1 and length + len(paras[hi + 1]) + 2 <= max_chars:
+            hi += 1
+            length += len(paras[hi]) + 2
+            expanded = True
+        if not expanded:
+            break
+    sep = "\n\n" if "\n\n" in body else "\n"
+    chunk = sep.join(paras[lo : hi + 1])
+    if len(chunk) > max_chars:
+        chunk = chunk[:max_chars]
+    prefix = "…\n" if lo > 0 else ""
+    suffix = "\n…" if hi < len(paras) - 1 else ""
+    return f"{prefix}{chunk}{suffix}"
 
 
 def run_search(
@@ -41,7 +96,8 @@ def run_search(
     law_id: str | None = None,
     article: str | None = None,
     domain: str | None = None,
-    limit: int = 8,
+    limit: int = 5,
+    body_chars: int = 2500,
 ) -> list[dict[str, Any]]:
     db_path = kb_dir / "index.sqlite"
     if not db_path.exists():
@@ -57,7 +113,7 @@ def run_search(
             params.append(law_id)
         if article:
             where.append("article_num = ?")
-            params.append(article)
+            params.append(normalize_article_num(article))
         if domain:
             where.append("domain = ?")
             params.append(domain)
@@ -78,7 +134,7 @@ def run_search(
                 clauses = ["articles MATCH ?"] + where
                 sql = (
                     "SELECT law_id, title, fek, domain, article_num, heading, body, last_refreshed, source, status_notes, "
-                    "snippet(articles, 6, '[', ']', '...', 32) AS snippet "
+                    "snippet(articles, 9, '[', ']', '...', 32) AS snippet "
                     "FROM articles WHERE " + " AND ".join(clauses) + " ORDER BY bm25(articles) LIMIT ?"
                 )
                 rows = conn.execute(sql, [fts_expr, *params, limit]).fetchall()
@@ -95,7 +151,7 @@ def run_search(
             rows = conn.execute(sql, [*params, limit]).fetchall()
 
         results: list[dict[str, Any]] = []
-        for r in rows:
+        for idx, r in enumerate(rows):
             item: dict[str, Any] = {
                 "law_id": r["law_id"],
                 "title": r["title"],
@@ -111,6 +167,8 @@ def run_search(
             }
             if article or not query:
                 item["body"] = r["body"]
+            elif idx < 3 and body_chars > 0:
+                item["body"] = extract_relevant_excerpt(r["body"] or "", tokens, body_chars)
             results.append(item)
         return results
     finally:
@@ -123,7 +181,8 @@ def main() -> int:
     parser.add_argument("--law", type=str, default=None, help="Filter by law_id (e.g. nok-4067-2012).")
     parser.add_argument("--article", type=str, default=None, help="Filter by article number (e.g. 29).")
     parser.add_argument("--domain", type=str, default=None, help="Filter by domain.")
-    parser.add_argument("--limit", type=int, default=8, help="Maximum results (default: 8).")
+    parser.add_argument("--limit", type=int, default=5, help="Maximum results (default: 5).")
+    parser.add_argument("--body-chars", type=int, default=2500, help="Max body chars included for top 3 query hits (default: 2500; 0 to disable).")
     parser.add_argument("--json", action="store_true", help="Output JSON.")
     parser.add_argument("--kb-dir", type=Path, default=DEFAULT_KB_DIR, help="Path to michanikos-kb directory.")
     args = parser.parse_args()
@@ -136,6 +195,7 @@ def main() -> int:
             article=args.article,
             domain=args.domain,
             limit=args.limit,
+            body_chars=args.body_chars,
         )
     except FileNotFoundError as exc:
         print(f"ERROR: {exc}", file=sys.stderr)

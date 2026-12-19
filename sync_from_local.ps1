@@ -33,6 +33,7 @@ Get-ChildItem -LiteralPath $KbSrc | Where-Object {
         'catalog_snapshot.json',
         'catalog_diff.md',
         'repo_path.txt',
+        'python_path.txt',
         'inbox',
         '__pycache__'
     )

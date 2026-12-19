@@ -13,7 +13,6 @@ import subprocess
 import sys
 import tempfile
 import time
-import unicodedata
 from pathlib import Path
 from typing import Any
 
@@ -27,6 +26,11 @@ if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8")
 if hasattr(sys.stderr, "reconfigure"):
     sys.stderr.reconfigure(encoding="utf-8")
+
+_SCRIPTS_DIR = str(Path(__file__).resolve().parent)
+if _SCRIPTS_DIR not in sys.path:
+    sys.path.insert(0, _SCRIPTS_DIR)
+from kb_search import fold_text, normalize_article_num
 
 DEFAULT_KB_DIR = Path.home() / "michanikos-kb"
 BLOCK_MARKERS = (
@@ -52,13 +56,6 @@ def today_iso() -> str:
 
 def sha256_text(text: str) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
-
-
-def fold_text(text: str) -> str:
-    """Lowercase, strip combining diacritics (Greek tonos), and normalize final sigma."""
-    decomposed = unicodedata.normalize("NFD", text.lower())
-    stripped = "".join(ch for ch in decomposed if unicodedata.category(ch) != "Mn")
-    return stripped.replace("ς", "σ")
 
 
 def slugify(name: str) -> str:
@@ -458,8 +455,8 @@ def split_sections(body: str) -> list[tuple[str, str, str]]:
         start = m.end()
         end = matches[idx + 1].start() if idx + 1 < len(matches) else len(body)
         sec_body = body[start:end].strip()
-        art_m = re.search(r"Άρθρο\s+(\d+[Α-Ωα-ω]?)", heading, re.IGNORECASE)
-        article_num = art_m.group(1) if art_m else str(idx + 1)
+        art_m = re.search(r"Άρθρο\s+(\d+[Α-Ωα-ωA-Za-z]?)", heading, re.IGNORECASE)
+        article_num = normalize_article_num(art_m.group(1)) if art_m else str(idx + 1)
         sections.append((article_num, heading, sec_body))
     return sections
 
@@ -486,15 +483,15 @@ def rebuild_index(kb_dir: Path) -> int:
         conn.execute(
             """
             CREATE VIRTUAL TABLE articles USING fts5(
-                law_id,
-                title,
-                fek,
-                domain,
-                article_num,
-                heading,
-                body,
-                last_refreshed,
-                source,
+                law_id UNINDEXED,
+                title UNINDEXED,
+                fek UNINDEXED,
+                domain UNINDEXED,
+                article_num UNINDEXED,
+                heading UNINDEXED,
+                body UNINDEXED,
+                last_refreshed UNINDEXED,
+                source UNINDEXED,
                 search_text,
                 status_notes UNINDEXED,
                 tokenize='unicode61 remove_diacritics 2'
@@ -514,7 +511,7 @@ def rebuild_index(kb_dir: Path) -> int:
             status_notes = str(meta.get("status_notes") or notes_by_id.get(law_id, ""))
 
             for article_num, heading, sec_body in split_sections(body):
-                if not sec_body and not heading:
+                if not sec_body:
                     continue
                 folded = fold_text(f"{law_id} {title} {fek} {heading} {sec_body}")
                 rows.append((law_id, title, fek, domain, article_num, heading, sec_body, last_refreshed, source, folded, status_notes))
@@ -531,7 +528,14 @@ def rebuild_index(kb_dir: Path) -> int:
         indexed = len(rows)
     finally:
         conn.close()
-    os.replace(tmp_path, db_path)
+    for attempt in range(3):
+        try:
+            os.replace(tmp_path, db_path)
+            break
+        except PermissionError:
+            if attempt == 2:
+                raise
+            time.sleep(0.5)
     return indexed
 
 

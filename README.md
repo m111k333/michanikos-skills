@@ -12,6 +12,7 @@
   > `/michanikos What is the minimum ceiling height in the 2023 Building Code?`
   You do **not** need to repeat the command on follow-up questions in the same chat.
 - **Switching tasks:** Only type a different command when you explicitly want a specific workflow — for example, **`/michanikos-refresh`** after dropping a new FEK PDF into the Desktop **Michanikos Inbox** folder.
+- **Speed tip:** For near-instant (~5s) everyday legal Q&A, choose a fast model (e.g., Gemini Flash / Helium Low) rather than a heavy planning model.
 
 ### The 5 Skills
 

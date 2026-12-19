@@ -9,27 +9,81 @@ $KbTarget = Join-Path $env:USERPROFILE 'michanikos-kb'
 
 Write-Host '=== Michanikos Installer ===' -ForegroundColor Cyan
 
-# 1. Check Python
-$pythonCmd = Get-Command python -ErrorAction SilentlyContinue
-if (-not $pythonCmd) {
-    Write-Host 'Python not found. Attempting installation via winget...' -ForegroundColor Yellow
+# 1. Check Python (prefer a real non-WindowsApps executable to avoid MS Store update popups)
+function Resolve-RealPython {
+    $candidates = @()
+    Get-Command python -All -ErrorAction SilentlyContinue |
+        Where-Object { $_.Source -and $_.Source -notmatch '\\Microsoft\\WindowsApps\\' } |
+        ForEach-Object { $candidates += $_.Source }
+
+    $pyLauncher = Get-Command py -ErrorAction SilentlyContinue |
+        Where-Object { $_.Source -and $_.Source -notmatch '\\Microsoft\\WindowsApps\\' }
+    if ($pyLauncher) {
+        try {
+            $exe = (& $pyLauncher.Source -3 -c "import sys; print(sys.executable)" 2>$null | Select-Object -Last 1)
+            if ($exe -and $exe -notmatch '\\Microsoft\\WindowsApps\\') {
+                $candidates += $exe.Trim()
+            }
+        } catch {}
+    }
+
+    foreach ($pattern in @(
+        (Join-Path $env:LOCALAPPDATA 'Programs\Python\Python3*\python.exe'),
+        'C:\Python3*\python.exe',
+        (Join-Path $env:ProgramFiles 'Python3*\python.exe')
+    )) {
+        Get-Item -Path $pattern -ErrorAction SilentlyContinue |
+            Sort-Object FullName -Descending |
+            ForEach-Object { $candidates += $_.FullName }
+    }
+
+    foreach ($cand in ($candidates | Select-Object -Unique)) {
+        if ($cand -and (Test-Path -LiteralPath $cand -PathType Leaf)) {
+            & $cand --version 2>&1 | Out-Null
+            if ($LASTEXITCODE -eq 0) {
+                return $cand
+            }
+        }
+    }
+    return $null
+}
+
+$pythonExe = Resolve-RealPython
+if (-not $pythonExe) {
+    Write-Host 'No direct (non-Microsoft Store) Python found. Attempting installation via winget...' -ForegroundColor Yellow
     $winget = Get-Command winget -ErrorAction SilentlyContinue
     if ($winget) {
         winget install -e --id Python.Python.3.11 --accept-package-agreements --accept-source-agreements
-        Write-Host 'Python installed. Please close and reopen this window, then run install.bat again.' -ForegroundColor Yellow
-        exit 0
+        $pythonExe = Resolve-RealPython
+        if (-not $pythonExe) {
+            Write-Host 'Python installed. Please close and reopen this window, then run install.bat again.' -ForegroundColor Yellow
+            exit 0
+        }
     } else {
         throw 'Python 3.11+ is required. Please install it from https://www.python.org/downloads/ (check "Add Python to PATH") and re-run install.bat.'
     }
 }
-$pyVer = & python --version 2>&1
-Write-Host "Using: $pyVer"
+$pyVer = & $pythonExe --version 2>&1
+Write-Host "Using: $pyVer ($pythonExe)"
+$defaultPython = Get-Command python -ErrorAction SilentlyContinue
+if ($defaultPython -and $defaultPython.Source -match '\\Microsoft\\WindowsApps\\') {
+    Write-Host 'Note: WindowsApps\python.exe is still first in PATH. Skills will bypass it via python_path.txt (optional: disable python.exe in Settings > Apps > App execution aliases).' -ForegroundColor Yellow
+}
 
-# 2. Install Python dependencies
-Write-Host 'Installing Python packages...' -ForegroundColor Cyan
-& python -m pip install --quiet -r (Join-Path $RepoRoot 'requirements.txt')
-if ($LASTEXITCODE -ne 0) {
-    throw "pip install failed with exit code $LASTEXITCODE"
+# 2. Install Python dependencies (skip pip if already available so offline/slow updates keep working)
+$prevEap = $ErrorActionPreference
+$ErrorActionPreference = 'Continue'
+& $pythonExe -c "import pymupdf, docx, bs4, httpx, yaml" *> $null
+$depsExit = $LASTEXITCODE
+$ErrorActionPreference = $prevEap
+if ($depsExit -eq 0) {
+    Write-Host 'Python packages already installed (skipping pip).' -ForegroundColor Green
+} else {
+    Write-Host 'Installing Python packages...' -ForegroundColor Cyan
+    & $pythonExe -m pip install --quiet -r (Join-Path $RepoRoot 'requirements.txt')
+    if ($LASTEXITCODE -ne 0) {
+        throw "pip install failed with exit code $LASTEXITCODE"
+    }
 }
 
 # 3. Copy all Michanikos skills
@@ -53,10 +107,11 @@ if (Test-Path -LiteralPath $manualsTarget) {
 }
 Copy-Item -Path (Join-Path $RepoRoot 'kb\*') -Destination $KbTarget -Recurse -Force
 [System.IO.File]::WriteAllText((Join-Path $KbTarget 'repo_path.txt'), $RepoRoot, [System.Text.UTF8Encoding]::new($false))
+[System.IO.File]::WriteAllText((Join-Path $KbTarget 'python_path.txt'), $pythonExe, [System.Text.UTF8Encoding]::new($false))
 
 # 5. Re-ingest any personal inbox\ files and rebuild SQLite FTS5 index atomically
 Write-Host 'Rebuilding Greek law search index...' -ForegroundColor Cyan
-& python (Join-Path $KbTarget 'scripts\kb_refresh.py') --inbox-only
+& $pythonExe (Join-Path $KbTarget 'scripts\kb_refresh.py') --inbox-only
 if ($LASTEXITCODE -ne 0) {
     throw "kb_refresh.py --inbox-only failed with exit code $LASTEXITCODE"
 }
@@ -77,7 +132,7 @@ if (-not $SkipDesktopShortcut) {
 
 # 7. Run verification tests
 Write-Host 'Running verification tests...' -ForegroundColor Cyan
-& python (Join-Path $KbTarget 'tests\test_michanikos.py')
+& $pythonExe (Join-Path $KbTarget 'tests\test_michanikos.py')
 if ($LASTEXITCODE -ne 0) {
     throw "Verification tests failed with exit code $LASTEXITCODE"
 }

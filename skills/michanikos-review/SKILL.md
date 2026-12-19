@@ -11,7 +11,8 @@ Audits architectural plans, PDFs, or specifications against Greek building regul
 1. Read the provided PDF/image/text carefully and list all extracted dimensions, areas, heights, uses, openings, stairs, ramps, and exits. Never guess unreadable dimensions — mark them `Needs-Verification`.
 2. Pull the relevant legal limits from the local KB:
    ```powershell
-   python $HOME\michanikos-kb\scripts\kb_search.py --query "<check>" --json
+   $py = if (Test-Path "$HOME\michanikos-kb\python_path.txt") { (Get-Content "$HOME\michanikos-kb\python_path.txt" -Raw).Trim() } else { "python" }
+   & $py $HOME\michanikos-kb\scripts\kb_search.py --query "<check>" --json
    ```
 3. Run `calc.py` for quantitative checks (NOK ratios/Δ/δ/planted area, parking spaces, ΑμεΑ ramp slope/width/landing).
 4. Return a structured compliance table:

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -12,7 +13,7 @@ from pathlib import Path
 
 import pymupdf
 
-KB_DIR = Path.home() / "michanikos-kb"
+KB_DIR = Path(os.environ.get("MICHANIKOS_KB_DIR", Path(__file__).resolve().parents[1]))
 SCRIPTS = KB_DIR / "scripts"
 CALC = SCRIPTS / "calc.py"
 REFRESH = SCRIPTS / "kb_refresh.py"
@@ -210,6 +211,50 @@ class TestCalc(unittest.TestCase):
         )
         self.assertNotEqual(bad_ramp.returncode, 0)
 
+    def test_audit_fixes_validation_cat2_efka_and_tee_levy(self) -> None:
+        # Category 2 auto-applies statutory age_factor=0.15
+        cat2 = run_json([
+            sys.executable, str(CALC), "--json", "avthaireta",
+            "--area", "50", "--zone-price", "1000", "--category", "2",
+        ])
+        self.assertEqual(cat2["inputs"]["age_factor"], 0.15)
+        self.assertEqual(cat2["results"]["gross_fine_eur"], 562.5)
+
+        # permit --ika-table 1 matches efka-pinakas1 residential (1.35, ceil)
+        perm_t1 = run_json([
+            sys.executable, str(CALC), "--json", "permit",
+            "--work-type", "new-building", "--ika-table", "1", "--ika-area", "100",
+        ])
+        efka_t1 = run_json([
+            sys.executable, str(CALC), "--json", "efka-pinakas1",
+            "--area", "100", "--usage", "residential",
+        ])
+        self.assertEqual(perm_t1["results"]["ika_estimated_workdays"], efka_t1["results"]["total_workdays"])
+        self.assertEqual(perm_t1["results"]["ika_estimated_workdays"], 135)
+
+        # TEE levy defaults to 0.0 in both tee-fees and levies; opt-in matches 2.048%
+        tee_def = run_json([sys.executable, str(CALC), "--json", "tee-fees", "--area", "150"])
+        self.assertEqual(tee_def["results"]["tee_2pct_eur"], 0.0)
+        tee_opt = run_json([sys.executable, str(CALC), "--json", "tee-fees", "--area", "150", "--include-legacy-tee-levy"])
+        self.assertAlmostEqual(
+            tee_opt["results"]["tee_2pct_eur"],
+            round(tee_opt["results"]["total_statutory_fee_eur"] * 0.02048, 2),
+            places=2,
+        )
+        lev_def = run_json([sys.executable, str(CALC), "--json", "levies", "--budget", "100000", "--fee", "5000"])
+        self.assertEqual(lev_def["results"]["tee_levy_eur"], 0.0)
+        lev_opt = run_json([
+            sys.executable, str(CALC), "--json", "levies", "--budget", "100000", "--fee", "5000", "--tee-rate", "0.02048",
+        ])
+        self.assertEqual(lev_opt["results"]["tee_levy_eur"], 102.4)
+
+        # Negative plot area rejected
+        bad_nok = subprocess.run(
+            [sys.executable, str(CALC), "--json", "nok", "--plot-area", "-100", "--sd", "0.8", "--height", "9"],
+            capture_output=True, text=True, encoding="utf-8",
+        )
+        self.assertNotEqual(bad_nok.returncode, 0)
+
 
 class TestRefreshAndSearch(unittest.TestCase):
     def test_inbox_ingest_md_pdf_and_greek_fts5(self) -> None:
@@ -279,6 +324,26 @@ class TestRefreshAndSearch(unittest.TestCase):
             self.assertGreaterEqual(len(loose), 1)
             self.assertEqual(loose[0]["match_mode"], "OR")
 
+            # Highlighted snippet comes from indexed search_text (contains [ and ])
+            self.assertIn("[", hits[0]["snippet"])
+            self.assertIn("]", hits[0]["snippet"])
+
+            # Lettered article lookup normalizes case and Latin lookalikes
+            (inbox / "alpha_law.md").write_text(
+                "Άρθρο 34Α — Ειδική διάταξη\nΚείμενο για δοκιμή αντιστοίχισης.\n",
+                encoding="utf-8",
+            )
+            subprocess.run(
+                [sys.executable, str(REFRESH), "--inbox-only", "--kb-dir", str(kb)],
+                capture_output=True, text=True, encoding="utf-8", check=True,
+            )
+            for art_variant in ("34Α", "34α", "34A", "34a"):
+                res = run_json([
+                    sys.executable, str(SEARCH), "--kb-dir", str(kb), "--json",
+                    "--law", "inbox-alpha-law", "--article", art_variant,
+                ])
+                self.assertEqual(len(res), 1, f"Failed for variant {art_variant}")
+
     def test_clean_pdf_text_cmap_and_spa_guard(self) -> None:
         if str(SCRIPTS) not in sys.path:
             sys.path.insert(0, str(SCRIPTS))
@@ -293,6 +358,27 @@ class TestRefreshAndSearch(unittest.TestCase):
         self.assertTrue(kb_refresh.is_blocked_html(403, "<html>Forbidden</html>"))
         self.assertTrue(kb_refresh.is_blocked_html(200, "<html>Just a moment... cf-browser-verification</html>"))
         self.assertFalse(kb_refresh.is_blocked_html(200, "<html><body>Άρθρο 1 — Πεδίο</body></html>"))
+
+    def test_search_excerpt_and_greek_stemming(self) -> None:
+        if str(SCRIPTS) not in sys.path:
+            sys.path.insert(0, str(SCRIPTS))
+        import kb_search
+
+        self.assertEqual(
+            kb_search.build_fts_expr(["διαφορετικο", "συντελεστη"], prefix=True),
+            '"διαφορετι"* AND "συντελεσ"*',
+        )
+        filler = "Γενικό κείμενο παραγράφου χωρίς το ζητούμενο όρο. " * 20
+        target = "Σε οικόπεδο με πρόσωπο σε δύο δρόμους με διαφορετικούς συντελεστές δόμησης εφαρμόζεται μέσος όρος."
+        long_body = "\n\n".join([filler] * 4 + [target] + [filler] * 2)
+        self.assertGreater(len(long_body), 5000)
+        excerpt = kb_search.extract_relevant_excerpt(
+            long_body,
+            kb_search.tokenize_query("οικόπεδο πρόσωπο διαφορετικό συντελεστή"),
+            max_chars=1500,
+        )
+        self.assertIn("διαφορετικούς συντελεστές δόμησης", excerpt)
+        self.assertLessEqual(len(excerpt), 1520)
 
     def test_needs_ocr_detection(self) -> None:
         if str(SCRIPTS) not in sys.path:

@@ -22,11 +22,13 @@ Updates your local `$HOME\michanikos-kb\` from the maintained GitHub repository 
 ## 2. Optional Personal Documents in `inbox/`
 If the user dropped personal PDFs, DOCX, or Markdown files into `$HOME\michanikos-kb\inbox\` (Desktop shortcut **Michanikos Inbox**):
 ```powershell
-python $HOME\michanikos-kb\scripts\kb_refresh.py --inbox-only
+$py = if (Test-Path "$HOME\michanikos-kb\python_path.txt") { (Get-Content "$HOME\michanikos-kb\python_path.txt" -Raw).Trim() } else { "python" }
+& $py $HOME\michanikos-kb\scripts\kb_refresh.py --inbox-only
 ```
 Then read `$HOME\michanikos-kb\refresh_log.json` and report the **inbox ingested** count and **indexed_sections**.
 
 ## 3. Rebuild Search Index Only
 ```powershell
-python $HOME\michanikos-kb\scripts\kb_refresh.py --reindex-only
+$py = if (Test-Path "$HOME\michanikos-kb\python_path.txt") { (Get-Content "$HOME\michanikos-kb\python_path.txt" -Raw).Trim() } else { "python" }
+& $py $HOME\michanikos-kb\scripts\kb_refresh.py --reindex-only
 ```

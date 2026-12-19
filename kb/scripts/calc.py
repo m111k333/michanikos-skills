@@ -36,7 +36,30 @@ def emit(payload: dict[str, Any], as_json: bool) -> None:
             print(f"  * {note}")
 
 
+def require_positive(name: str, value: float) -> None:
+    if value <= 0:
+        raise ValueError(f"{name} must be > 0 (got {value})")
+
+
+def require_non_negative(name: str, value: float) -> None:
+    if value < 0:
+        raise ValueError(f"{name} must be >= 0 (got {value})")
+
+
 def cmd_nok(args: argparse.Namespace) -> dict[str, Any]:
+    require_positive("plot_area", args.plot_area)
+    require_positive("sd", args.sd)
+    require_positive("coverage_pct", args.coverage_pct)
+    if args.coverage_pct > 100.0:
+        raise ValueError(f"coverage_pct must be <= 100 (got {args.coverage_pct})")
+    require_positive("height", args.height)
+    if args.proposed_building is not None:
+        require_non_negative("proposed_building", args.proposed_building)
+    if args.proposed_coverage is not None:
+        require_non_negative("proposed_coverage", args.proposed_coverage)
+    if args.proposed_planted is not None:
+        require_non_negative("proposed_planted", args.proposed_planted)
+
     max_building = round(args.plot_area * args.sd, 2)
     max_coverage = round(args.plot_area * (args.coverage_pct / 100.0), 2)
     mandatory_uncovered = round(max(0.0, args.plot_area - max_coverage), 2)
@@ -94,11 +117,16 @@ def paravolo_amount(area: float, category: int) -> float:
 
 def cmd_avthaireta(args: argparse.Namespace) -> dict[str, Any]:
     # shortcut: specialized social discounts (πολύτεκνοι/ΑμεΑ, Άρθρο 103) are not auto-applied; verify manually when applicable.
+    require_positive("area", args.area)
+    require_positive("zone_price", args.zone_price)
+    age_factor = args.age_factor if args.age_factor is not None else (0.15 if args.category == 2 else 1.0)
     plan_factor = 1.7 if args.out_of_plan else 1.0
     paravolo = paravolo_amount(args.area, args.category)
     notes = [
         "Επαληθεύστε την Τιμή Ζώνης (ΤΖ), την παλαιότητα και τους συντελεστές Παραρτήματος Α πριν από την υποβολή.",
     ]
+    if args.category == 2 and args.age_factor is None:
+        notes.append("Κατηγορία 2 (προ 01.01.1983, Άρθρο 96 παρ. β): εφαρμόστηκε αυτόματα συντελεστής παλαιότητας 0,15.")
 
     if args.category == 1:
         gross_fine = 0.0
@@ -114,7 +142,7 @@ def cmd_avthaireta(args: argparse.Namespace) -> dict[str, Any]:
         notes.append("Κατηγορία 3 (μικρές παραβάσεις): κατ' αποκοπή πρόστιμο 250 €.")
     else:
         factors = (
-            args.age_factor
+            age_factor
             * args.use_factor
             * args.permit_factor
             * args.exceed_sd_factor
@@ -148,7 +176,7 @@ def cmd_avthaireta(args: argparse.Namespace) -> dict[str, Any]:
             "category": args.category,
             "in_plan": not args.out_of_plan,
             "plan_factor": plan_factor,
-            "age_factor": args.age_factor,
+            "age_factor": age_factor,
             "use_factor": args.use_factor,
             "permit_factor": args.permit_factor,
             "exceed_sd_factor": args.exceed_sd_factor,
@@ -184,6 +212,10 @@ WORK_MAP: dict[str, tuple[str, str, bool]] = {
 
 
 def cmd_permit(args: argparse.Namespace) -> dict[str, Any]:
+    if args.budget is not None:
+        require_non_negative("budget", args.budget)
+    if args.ika_area is not None:
+        require_positive("ika_area", args.ika_area)
     classification, legal_ref, has_budget_cap = WORK_MAP[args.work_type]
     notes = [
         "Σε παραδοσιακούς οικισμούς, διατηρητέα ή αρχαιολογικές ζώνες ενδέχεται να απαιτείται έγκριση ΣΑ / Εφορείας Αρχαιοτήτων ανεξαρτήτως Άρθρου 30.",
@@ -198,9 +230,12 @@ def cmd_permit(args: argparse.Namespace) -> dict[str, Any]:
         "budget_cap_applies": has_budget_cap,
     }
     if args.ika_table and args.ika_area is not None:
-        # Indicative coefficients (ημερομίσθια ανά τ.μ.) — user must verify exact ΚΑΔ against current e-ΕΦΚΑ tables.
-        rate_map = {"1": 1.45, "2": 0.45, "3": 0.25}
-        est_days = round(args.ika_area * rate_map[args.ika_table], 2)
+        # Indicative coefficients (ημερομίσθια ανά τ.μ.) — Table 1 reuses EFKA_PINAKAS1_RATES["residential"] for consistency.
+        if args.ika_table == "1":
+            est_days: int | float = int(math.ceil(args.ika_area * EFKA_PINAKAS1_RATES["residential"]))
+        else:
+            rate_map = {"2": 0.45, "3": 0.25}
+            est_days = round(args.ika_area * rate_map[args.ika_table], 2)
         results["ika_table"] = args.ika_table
         results["ika_estimated_workdays"] = est_days
         notes.append(f"Ενδεικτική εκτίμηση ημερομισθίων e-ΕΦΚΑ/ΙΚΑ (Πίνακας {args.ika_table}) — επιβεβαιώστε τον ακριβή ΚΑΔ/συντελεστή στο e-ΕΦΚΑ.")
@@ -273,14 +308,19 @@ def cmd_parking_amea(args: argparse.Namespace) -> dict[str, Any]:
 
 
 def cmd_tee_fees(args: argparse.Namespace) -> dict[str, Any]:
+    require_positive("area", args.area)
+    require_positive("eta", args.eta)
+    require_positive("lambda_factor", args.lambda_factor)
+    if args.unit_cost is not None:
+        require_positive("unit_cost", args.unit_cost)
     unit_cost = args.unit_cost if args.unit_cost is not None else round(args.eta * 2.5, 2)
     conventional_budget = round(args.area * unit_cost, 2)
-    # Indicative statutory architectural study/supervision fee (Π.Δ. 696/1974 simplified formula)
+    # Indicative simplified estimate (not a full Π.Δ. 696/1974 multi-discipline calculation)
     study_fee = round(conventional_budget * 0.045 * (args.lambda_factor / 0.23253), 2)
     supervision_fee = round(study_fee * 0.60, 2)
     total_statutory_fee = round(study_fee + supervision_fee, 2)
     tsmede_emp = round(total_statutory_fee * 0.03, 2) if args.include_legacy_tsmede else 0.0
-    tee_fee = round(total_statutory_fee * 0.02, 2)
+    tee_fee = round(total_statutory_fee * 0.02048, 2) if args.include_legacy_tee_levy else 0.0
     fem_10 = round(total_statutory_fee * 0.10, 2)
 
     results: dict[str, Any] = {
@@ -324,8 +364,9 @@ def cmd_tee_fees(args: argparse.Namespace) -> dict[str, Any]:
         },
         "results": results,
         "notes": [
-            "Ενδεικτικός υπολογισμός νόμιμης αμοιβής — επαληθεύστε τις τελικές τιμές λ, ΕΤΑ και εισφορές στο σύστημα αμοιβών ΤΕΕ πριν από την υποβολή.",
-            "Η εισφορά ΤΣΜΕΔΕ/ΕΜΠ υπέρ μηχανικών καταργήθηκε με τον Ν.4387/2016 (προεπιλογή 0,00 €· χρησιμοποιήστε --include-legacy-tsmede μόνο για ιστορικούς υπολογισμούς).",
+            "Απλοποιημένη ενδεικτική εκτίμηση (όχι πλήρης υπολογισμός Π.Δ. 696/1974 ανά ειδικότητα) — επαληθεύστε τις τελικές τιμές λ, ΕΤΑ και εισφορές στο σύστημα αμοιβών ΤΕΕ πριν από την υποβολή.",
+            "Η εισφορά ΤΣΜΕΔΕ/ΕΜΠ καταργήθηκε (Ν.4387/2016) και η υποχρεωτική εισφορά ΤΕΕ 2% σε ιδιωτικά έργα καταργήθηκε (Ν.4393/2016) — προεπιλογή 0,00 € (χρησιμοποιήστε --include-legacy-tsmede / --include-legacy-tee-levy μόνο για ιστορικούς υπολογισμούς).",
+            "Το αρχείο --xml-out είναι τοπική σύνοψη μεταδεδομένων έργου (όχι XSD αρχείο εισαγωγής στο portal e-Άδειες).",
         ],
     }
 
@@ -362,6 +403,10 @@ def allocate_largest_remainder(weights: list[float], total_units: int) -> list[i
 
 
 def cmd_efka_pinakas1(args: argparse.Namespace) -> dict[str, Any]:
+    require_positive("area", args.area)
+    require_non_negative("daily_cost", args.daily_cost)
+    if args.rate_per_sqm is not None:
+        require_positive("rate_per_sqm", args.rate_per_sqm)
     rate = args.rate_per_sqm if args.rate_per_sqm is not None else EFKA_PINAKAS1_RATES[args.usage]
     total_workdays = int(math.ceil(args.area * rate))
     phase_weights = [pct for _, pct in EFKA_PINAKAS1_PHASES]
@@ -398,6 +443,8 @@ def cmd_efka_pinakas1(args: argparse.Namespace) -> dict[str, Any]:
 
 
 def cmd_levies(args: argparse.Namespace) -> dict[str, Any]:
+    require_non_negative("budget", args.budget)
+    require_non_negative("fee", args.fee)
     fem_eur = round(args.fee * (args.fem_rate / 100.0), 2)
     vat_eur = round(args.fee * (args.vat_rate / 100.0), 2)
     fee_gross_eur = round(args.fee + vat_eur, 2)
@@ -428,7 +475,7 @@ def cmd_levies(args: argparse.Namespace) -> dict[str, Any]:
             "total_owner_levies_eur": total_owner_levies,
         },
         "notes": [
-            "Η εισφορά ΤΣΜΕΔΕ/ΕΜΠ υπέρ μηχανικών καταργήθηκε με τον Ν.4387/2016. Επιβεβαιώστε τα ακριβή ποσά ΚΗ' Ψηφίσματος και Δημοτικού Φόρου στην ΥΔΟΜ / e-Άδειες.",
+            "Η εισφορά ΤΣΜΕΔΕ/ΕΜΠ καταργήθηκε (Ν.4387/2016) και η εισφορά ΤΕΕ προεπιλέγεται 0,00 € (Ν.4393/2016) — ορίστε --tee-rate αν απαιτείται ρητά. Επιβεβαιώστε τα ακριβή ποσά ΚΗ' Ψηφίσματος και Δημοτικού Φόρου στην ΥΔΟΜ / e-Άδειες.",
             "ΦΕΜ: 10% για μελέτες/επιβλέψεις, 4% για τοπογραφικά.",
         ],
     }
@@ -442,6 +489,9 @@ def cmd_xiliosta(args: argparse.Namespace) -> dict[str, Any]:
     units = json.loads(raw)
     if not isinstance(units, list) or not units:
         raise ValueError("units must be a non-empty JSON list of unit objects")
+    for idx, u in enumerate(units):
+        require_positive(f"units[{idx}].area", float(u["area"]))
+        require_non_negative(f"units[{idx}].weight", float(u.get("weight", 1.0)))
 
     oik_weights = [float(u["area"]) * float(u.get("weight", 1.0)) for u in units]
     koin_weights = [float(u.get("koinochrista_weight", u["area"])) for u in units]
@@ -560,7 +610,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_av.add_argument("--area", type=float, required=True)
     p_av.add_argument("--zone-price", type=float, required=True)
     p_av.add_argument("--category", type=int, choices=[1, 2, 3, 4, 5], required=True)
-    p_av.add_argument("--age-factor", type=float, default=1.0)
+    p_av.add_argument("--age-factor", type=float, default=None)
     p_av.add_argument("--use-factor", type=float, default=0.5)
     p_av.add_argument("--permit-factor", type=float, default=1.0)
     p_av.add_argument("--exceed-sd-factor", type=float, default=1.0)
@@ -599,6 +649,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_tee.add_argument("--kaek", type=str, default="")
     p_tee.add_argument("--xml-out", type=str, default=None)
     p_tee.add_argument("--include-legacy-tsmede", action="store_true", help="Include abolished 3%% TSMEDE/EMP levy for legacy comparisons.")
+    p_tee.add_argument("--include-legacy-tee-levy", action="store_true", help="Include legacy 2.048%% TEE levy for historical comparisons.")
     p_tee.set_defaults(func=cmd_tee_fees)
 
     p_efka = sub.add_parser("efka-pinakas1", help="e-ΕΦΚΑ (πρ. ΙΚΑ) Table 1 workdays breakdown by phase.")
@@ -615,7 +666,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_lev.add_argument("--vat-rate", type=float, default=24.0)
     p_lev.add_argument("--kh-rate", type=float, default=0.002)
     p_lev.add_argument("--municipality-rate", type=float, default=0.0005)
-    p_lev.add_argument("--tee-rate", type=float, default=0.02048)
+    p_lev.add_argument("--tee-rate", type=float, default=0.0)
     p_lev.add_argument("--no-tee-levy", action="store_true")
     p_lev.set_defaults(func=cmd_levies)
 
